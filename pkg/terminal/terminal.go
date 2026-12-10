@@ -1,0 +1,58 @@
+package terminal
+
+import (
+	"fmt"
+	"strings"
+)
+
+// Error prints an error message.
+func Error(message string, args ...any) {
+	Line("{Bold}{Red}  ✖ :{Reset} {RedBright}"+message, args...)
+}
+
+// Warning prints a warning message.
+func Warning(message string, args ...any) {
+	Line("{Bold}{Yellow}  ▲ :{Reset} {YellowBright}"+message, args...)
+}
+
+// Success prints a success message.
+func Success(message string, args ...any) {
+	Line("{Bold}{Green}  ✔ :{Reset} {GreenBright}"+message, args...)
+}
+
+// Info prints an informational message.
+func Info(message string, args ...any) {
+	Line("{Bold}{Cyan}  ℹ :{Reset} "+message, args...)
+}
+
+// Debug prints a diagnostic message.
+func Debug(message string, args ...any) {
+	Line("{Bold}{Magenta}  ◆ :{Reset} "+message, args...)
+}
+
+// Note prints a supplementary message.
+func Note(message string, args ...any) {
+	Line("{Bold}{BlackBright}  ● NOTE:{Reset} {BlackBright}"+message, args...)
+}
+
+// Blank prints an empty line.
+func Blank() {
+	fmt.Println()
+}
+
+// Line prints a formatted message followed by a newline.
+func Line(message string, args ...any) {
+	if len(args) > 0 {
+		message = fmt.Sprintf(message, args...)
+	}
+
+	fmt.Println(replace(message) + Reset)
+}
+
+func replace(message string) string {
+	for name, code := range colors {
+		message = strings.ReplaceAll(message, "{"+name+"}", code)
+	}
+
+	return message
+}
