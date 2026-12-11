@@ -1,0 +1,77 @@
+package ctypes
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/eduardo-works/go_writeit/pkg/terminal"
+)
+
+// Trim removes leading and trailing whitespace.
+func (r *RootFolder) Trim() {
+	*r = RootFolder(strings.TrimSpace(string(*r)))
+}
+
+// Resolve locates the project root folder by searching its ancestors.
+func (r *RootFolder) Resolve() error {
+	r.Trim()
+
+	if *r == "" {
+		terminal.Warning("Path cannot be empty.")
+		return errs.ErrEnsureNotEmpty
+	}
+
+	path, err := filepath.Abs(string(*r))
+	if err != nil {
+		terminal.Warning("Unable to resolve path %q: %v", *r, err)
+		return errs.ErrEnsureExpand
+	}
+
+	info, err := os.Stat(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			terminal.Warning("Path does not exist: %q", path)
+			return errs.ErrEnsureExpand
+		}
+
+		terminal.Warning("Unable to access path %q: %v", path, err)
+		return errs.ErrEnsureExpand
+	}
+
+	if !info.IsDir() {
+		path = filepath.Dir(path)
+	}
+
+	return r.findProjectRoot(path)
+}
+
+func (r *RootFolder) findProjectRoot(path string) error {
+	for {
+		marker := filepath.Join(path, ProjectFile)
+		info, err := os.Stat(marker)
+
+		if err == nil && info.Mode().IsRegular() {
+			*r = RootFolder(path)
+			return nil
+		}
+
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			terminal.Warning("Unable to access project file %q: %v", marker, err)
+			return errs.ErrEnsureExpand
+		}
+
+		parent := filepath.Dir(path)
+
+		if parent == path {
+			break
+		}
+
+		path = parent
+	}
+
+	terminal.Warning("No project root folder found.")
+	return errs.ErrEnsureExpand
+}
