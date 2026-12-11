@@ -8,12 +8,19 @@ import (
 //go:embed sql/*.sql
 var sqlFiles embed.FS
 
-// createSchema executes the SQL files to initialize the database.
-func (db *DB) createSchema() error {
+// createSchema executes the SQL files to initialize the database schema.
+func createSchema() error {
 	files, err := fs.Glob(sqlFiles, "sql/*.sql")
 	if err != nil {
 		return err
 	}
+
+	tx, err := conn.Beginx()
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback()
 
 	for _, filename := range files {
 		query, err := sqlFiles.ReadFile(filename)
@@ -21,10 +28,10 @@ func (db *DB) createSchema() error {
 			return err
 		}
 
-		if _, err := db.conn.Exec(string(query)); err != nil {
+		if _, err := tx.Exec(string(query)); err != nil {
 			return err
 		}
 	}
 
-	return nil
+	return tx.Commit()
 }

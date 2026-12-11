@@ -9,33 +9,60 @@ import (
 
 const DBFile = ".writeit_data"
 
-// Connect establishes a connection to the project database
+var (
+	rootFolder string
+	file       string
+	conn       *sqlx.DB
+)
+
+// Connect establishes the shared database connection
 // and initializes its schema.
-func (db *DB) Connect(folder string) bool {
-	if db.conn != nil {
-		return true
+func Connect(folder string) {
+	if conn != nil {
+		return
 	}
 
-	db.rootFolder = folder
-	db.file = filepath.Join(folder, DBFile)
-
-	conn, err := sqlx.Connect("sqlite", db.file+"?_pragma=foreign_keys(1)")
+	path, err := filepath.Abs(folder)
 	if err != nil {
-		terminal.Error("Unable to connect to the project database.")
 		terminal.Debug("%v", err)
-		return false
+		terminal.Fatal("Unable to resolve the project folder.")
+		return
 	}
 
-	db.conn = conn
+	dbFile := filepath.Join(path, DBFile)
 
-	if err := db.createSchema(); err != nil {
-		_ = db.conn.Close()
-		db.conn = nil
-
-		terminal.Error("Unable to initialize the database tables.")
+	connection, err := sqlx.Connect("sqlite", dbFile+"?_pragma=foreign_keys(1)")
+	if err != nil {
 		terminal.Debug("%v", err)
-		return false
+		terminal.Fatal("Unable to connect to the project database.")
+		return
 	}
 
-	return true
+	conn = connection
+	rootFolder = path
+	file = dbFile
+
+	if err := createSchema(); err != nil {
+		Close()
+
+		terminal.Debug("%v", err)
+		terminal.Fatal("Unable to initialize the database schema.")
+	}
+}
+
+// Close closes the shared database connection
+// and resets the database state.
+func Close() {
+	if conn == nil {
+		return
+	}
+
+	if err := conn.Close(); err != nil {
+		terminal.Warning("Unable to close the project database.")
+		terminal.Debug("%v", err)
+	}
+
+	conn = nil
+	rootFolder = ""
+	file = ""
 }

@@ -2,8 +2,15 @@ package terminal
 
 import (
 	"fmt"
+	"os"
 	"strings"
 )
+
+// Fatal prints an error message and terminates the application.
+func Fatal(message string, args ...any) {
+	Error(message, args...)
+	os.Exit(1)
+}
 
 // Error prints an error message.
 func Error(message string, args ...any) {
