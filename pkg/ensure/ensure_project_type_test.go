@@ -2,6 +2,7 @@ package ensure_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
@@ -253,5 +254,90 @@ func TestPartsAndProjectTypeLimit(t *testing.T) {
 				ctypes.PTStandalone,
 			)
 		}
+	}
+}
+
+func TestIndexAndProjectType(t *testing.T) {
+	tests := []struct {
+		name        string
+		projectType ctypes.ProjectType
+		index       int
+		wantErr     error
+	}{
+		{
+			name:        "standalone with zero index",
+			projectType: "standalone",
+			index:       0,
+		},
+		{
+			name:        "standalone with positive index",
+			projectType: "standalone",
+			index:       1,
+			wantErr:     errs.ErrEnsureIndexZero,
+		},
+		{
+			name:        "chaptered with positive index",
+			projectType: "chaptered",
+			index:       1,
+		},
+		{
+			name:        "chaptered with zero index",
+			projectType: "chaptered",
+			index:       0,
+			wantErr:     errs.ErrEnsureIndexNotZero,
+		},
+		{
+			name:        "parted with positive index",
+			projectType: "parted",
+			index:       1,
+		},
+		{
+			name:        "parted with zero index",
+			projectType: "parted",
+			index:       0,
+			wantErr:     errs.ErrEnsureIndexNotZero,
+		},
+		{
+			name:        "chaptered with large index",
+			projectType: "chaptered",
+			index:       9999,
+		},
+		{
+			name:        "parted with large index",
+			projectType: "parted",
+			index:       9999,
+		},
+		{
+			name:        "project type with surrounding spaces",
+			projectType: "  chaptered  ",
+			index:       1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			projectType := tt.projectType
+			index := tt.index
+
+			err := ensure.IndexAndProjectType(&projectType, &index)
+
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("expected error %v, got %v", tt.wantErr, err)
+			}
+
+			if index != tt.index {
+				t.Errorf("expected index %d, got %d", tt.index, index)
+			}
+
+			if err == nil {
+				expected := ctypes.ProjectType(
+					strings.TrimSpace(string(tt.projectType)),
+				)
+
+				if projectType != expected {
+					t.Errorf("expected project type %q, got %q", expected, projectType)
+				}
+			}
+		})
 	}
 }

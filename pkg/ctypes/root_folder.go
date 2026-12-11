@@ -15,6 +15,18 @@ func (r *RootFolder) Trim() {
 	*r = RootFolder(strings.TrimSpace(string(*r)))
 }
 
+// IsChild reports whether the given path is a descendant of the root folder.
+func (r RootFolder) IsChild(path string) (bool, error) {
+	relative, err := filepath.Rel(string(r), path)
+	if err != nil {
+		return false, err
+	}
+
+	return relative != "." &&
+		relative != ".." &&
+		!strings.HasPrefix(relative, ".."+string(filepath.Separator)), nil
+}
+
 // Resolve locates the project root folder by searching its ancestors.
 func (r *RootFolder) Resolve() error {
 	r.Trim()

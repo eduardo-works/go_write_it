@@ -39,3 +39,28 @@ func PartsAndProjectType(projectType *ctypes.ProjectType, parts *int) error {
 
 	return nil
 }
+
+// IndexAndProjectType ensures the index is compatible with the project type.
+func IndexAndProjectType(projectType *ctypes.ProjectType, index *int) error {
+	if err := ProjectType(projectType); err != nil {
+		return err
+	}
+
+	if err := NotNegative(index); err != nil {
+		return err
+	}
+
+	if projectType.IsStandalone() {
+		if *index != 0 {
+			return errs.ErrEnsureIndexZero
+		}
+
+		return nil
+	}
+
+	if *index == 0 {
+		return errs.ErrEnsureIndexNotZero
+	}
+
+	return nil
+}
