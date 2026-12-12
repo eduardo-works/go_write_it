@@ -50,10 +50,26 @@ func Blank() {
 // Line prints a formatted message followed by a newline.
 func Line(message string, args ...any) {
 	if len(args) > 0 {
-		message = fmt.Sprintf(message, args...)
+		message = fmt.Sprintf(message, normalizeArgs(args)...)
 	}
 
 	fmt.Println(replace(message) + Reset)
+}
+
+// normalizeArgs converts error arguments into their message strings.
+func normalizeArgs(args []any) []any {
+	values := make([]any, len(args))
+
+	for i, arg := range args {
+		if err, ok := arg.(error); ok {
+			values[i] = err.Error()
+			continue
+		}
+
+		values[i] = arg
+	}
+
+	return values
 }
 
 func replace(message string) string {

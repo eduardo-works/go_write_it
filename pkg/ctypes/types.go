@@ -1,5 +1,10 @@
 package ctypes
 
+const (
+	LineBreak      = "\n"
+	ParagraphBreak = LineBreak + LineBreak
+)
+
 type ProjectType string
 type RootFolder string
 

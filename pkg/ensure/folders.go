@@ -1,6 +1,8 @@
 package ensure
 
 import (
+	"errors"
+	"os"
 	"path/filepath"
 
 	"github.com/eduardo-works/go_writeit/pkg/errs"
@@ -11,6 +13,28 @@ import (
 func Exists(path *string) error {
 	_, err := resolveFileInfo(path)
 	return err
+}
+
+// NotExists normalizes the path and ensures it does not exist.
+func NotExists(path *string) error {
+	if err := resolveExpandPath(path); err != nil {
+		return err
+	}
+
+	_, err := os.Lstat(*path)
+
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+
+	if err != nil {
+		terminal.Warning("Unable to access path %q: %v", *path, err)
+		return errs.ErrEnsureExpand
+	}
+
+	terminal.Warning("Path already exists: %q", *path)
+
+	return errs.ErrEnsureNotExists
 }
 
 // IsFolder normalizes the path and ensures it is an existing directory.

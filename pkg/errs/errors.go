@@ -3,5 +3,5 @@ package errs
 import "errors"
 
 var (
-	ErrStopProcess = errors.New("Stop process")
+	ErrNotApplicable = errors.New("not applicable")
 )

@@ -22,6 +22,7 @@ var (
 	ErrEnsureMarkdown         = fmt.Errorf("must be a markdown file%w", ErrEnsure)
 	ErrEnsureNotEmpty         = fmt.Errorf("cannot be empty%w", ErrEnsure)
 	ErrEnsureNotExist         = fmt.Errorf("must not exist%w", ErrEnsure)
+	ErrEnsureNotExists        = fmt.Errorf("must not exist%w", ErrEnsure)
 	ErrEnsureNotNegative      = fmt.Errorf("cannot be negative%w", ErrEnsure)
 	ErrEnsurePartsNotZero     = fmt.Errorf("project must have parts%w", ErrEnsure)
 	ErrEnsurePartsZero        = fmt.Errorf("project cannot have parts%w", ErrEnsure)

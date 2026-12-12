@@ -1,77 +1,75 @@
-package layout_test
+package layout
 
 import (
 	"fmt"
 	"testing"
-
-	"github.com/eduardo-works/go_writeit/pkg/layout"
 )
 
 func TestKeyGet(t *testing.T) {
 	tests := []struct {
 		name string
-		key  layout.Key
+		key  Key
 		args []any
 		want string
 	}{
 		{
 			name: "meta",
-			key:  layout.FLDMeta,
+			key:  FLDMeta,
 			want: "meta",
 		},
 		{
 			name: "prompts",
-			key:  layout.FLDPrompts,
+			key:  FLDPrompts,
 			want: "prompts",
 		},
 		{
 			name: "standalone",
-			key:  layout.FLDStandalone,
+			key:  FLDStandalone,
 			want: "texto",
 		},
 		{
 			name: "chaptered",
-			key:  layout.FLDChaptered,
+			key:  FLDChaptered,
 			want: "capitulos",
 		},
 		{
 			name: "parted without arguments",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			want: "parte_%02d",
 		},
 		{
 			name: "first part",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			args: []any{1},
 			want: "parte_01",
 		},
 		{
 			name: "single-digit part",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			args: []any{9},
 			want: "parte_09",
 		},
 		{
 			name: "double-digit part",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			args: []any{10},
 			want: "parte_10",
 		},
 		{
 			name: "last part",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			args: []any{99},
 			want: "parte_99",
 		},
 		{
 			name: "zero part",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			args: []any{0},
 			want: "parte_00",
 		},
 		{
 			name: "part above limit",
-			key:  layout.FLDParted,
+			key:  FLDParted,
 			args: []any{100},
 			want: "parte_100",
 		},
@@ -79,7 +77,7 @@ func TestKeyGet(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			value := tt.key.Get(tt.args...)
+			value := Get(tt.key, tt.args...)
 
 			if value != tt.want {
 				t.Errorf(
@@ -92,7 +90,7 @@ func TestKeyGet(t *testing.T) {
 	}
 }
 
-func TestKeyGetUnknown(t *testing.T) {
+func TestGetUnknown(t *testing.T) {
 	defer func() {
 		value := recover()
 
@@ -111,7 +109,7 @@ func TestKeyGetUnknown(t *testing.T) {
 		}
 	}()
 
-	layout.Key("unknown").Get()
+	Get(Key("unknown"))
 }
 
 func TestMatches(t *testing.T) {
@@ -139,7 +137,7 @@ func TestMatches(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			value := layout.Matches(tt.name)
+			value := Matches(tt.name)
 
 			if value != tt.want {
 				t.Errorf(
@@ -181,7 +179,7 @@ func TestMatchesFolder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			value := layout.MatchesFolder(tt.name)
+			value := MatchesFolder(tt.name)
 
 			if value != tt.want {
 				t.Errorf(
@@ -217,7 +215,7 @@ func TestMatchesResource(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			value := layout.MatchesResource(tt.name)
+			value := MatchesResource(tt.name)
 
 			if value != tt.want {
 				t.Errorf(
@@ -263,7 +261,7 @@ func TestMatchesContext(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			value := layout.MatchesContext(tt.name)
+			value := MatchesContext(tt.name)
 
 			if value != tt.want {
 				t.Errorf(
@@ -282,19 +280,19 @@ func TestMatchesAllParts(t *testing.T) {
 		name := fmt.Sprintf("parte_%02d", i)
 
 		t.Run(name, func(t *testing.T) {
-			if !layout.Matches(name) {
+			if !Matches(name) {
 				t.Errorf("Matches(%q) = false", name)
 			}
 
-			if !layout.MatchesFolder(name) {
+			if !MatchesFolder(name) {
 				t.Errorf("MatchesFolder(%q) = false", name)
 			}
 
-			if !layout.MatchesContext(name) {
+			if !MatchesContext(name) {
 				t.Errorf("MatchesContext(%q) = false", name)
 			}
 
-			if layout.MatchesResource(name) {
+			if MatchesResource(name) {
 				t.Errorf("MatchesResource(%q) = true", name)
 			}
 		})
