@@ -1,11 +1,14 @@
 package preflight
 
 import (
+	"errors"
 	"path/filepath"
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/ensure"
+	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/git"
+	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
@@ -31,6 +34,29 @@ func CanCreateProject(project ctypes.Project) bool {
 
 	if !g.IsClean() {
 		terminal.Warning("Git repository must be clean before creating a project.")
+		return false
+	}
+
+	return true
+}
+
+// CanCreateManuscript reports whether a new manuscript
+// creation operation can be registered.
+func CanCreateManuscript() bool {
+	items, err := sqldb.GetOpManuscriptsCreate()
+	if err != nil {
+		if errors.Is(err, errs.ErrNotApplicable) {
+			return true
+		}
+
+		terminal.Error("Failed to check pending manuscript creation operations: %v", err)
+
+		return false
+	}
+
+	if len(items) > 0 {
+		terminal.Warning("Process or cancel pending manuscript creation operations before adding a new manuscript.")
+
 		return false
 	}
 

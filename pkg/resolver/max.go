@@ -50,6 +50,8 @@ func ResolveNewManuscript(folder string, title string) (ctypes.Manuscript, error
 
 	manuscript.Index = 0
 	manuscript.Version = 1
+	manuscript.CreatedAt = ensure.Today()
+	manuscript.UpdatedAt = ensure.Today()
 
 	if !p.ProjectType.IsStandalone() {
 		manuscript.Index = found.Index + 10
