@@ -12,7 +12,7 @@ import (
 
 // Manuscript validates and normalizes an existing manuscript.
 func Manuscript(value *ctypes.Manuscript) error {
-	if err := manuscriptBase(value); err != nil {
+	if err := manuscriptComplete(value); err != nil {
 		return err
 	}
 
@@ -22,7 +22,7 @@ func Manuscript(value *ctypes.Manuscript) error {
 // ManuscriptCandidate validates and normalizes a manuscript
 // that has not yet been created.
 func ManuscriptCandidate(value *ctypes.Manuscript) error {
-	if err := manuscriptBase(value); err != nil {
+	if err := manuscriptComplete(value); err != nil {
 		return err
 	}
 
@@ -44,7 +44,9 @@ func ManuscriptCandidate(value *ctypes.Manuscript) error {
 	return nil
 }
 
-func manuscriptBase(value *ctypes.Manuscript) error {
+// ManuscriptBase validates and normalizes the manuscript fields
+// required to resolve its reference and file paths.
+func ManuscriptBase(value *ctypes.Manuscript) error {
 	if err := NotEmpty((*string)(&value.RootFolder)); err != nil {
 		return err
 	}
@@ -81,6 +83,26 @@ func manuscriptBase(value *ctypes.Manuscript) error {
 		return err
 	}
 
+	if err := NotEmpty(&value.Title); err != nil {
+		return err
+	}
+
+	value.Slug = naming.Slugify(value.Title)
+
+	if err := NotEmpty(&value.Slug); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// manuscriptComplete validates and normalizes all manuscript fields,
+// including its resolved reference, file paths and dates.
+func manuscriptComplete(value *ctypes.Manuscript) error {
+	if err := ManuscriptBase(value); err != nil {
+		return err
+	}
+
 	if err := IndexAndProjectType(&value.ProjectType, &value.Index); err != nil {
 		return err
 	}
@@ -93,16 +115,6 @@ func manuscriptBase(value *ctypes.Manuscript) error {
 		return err
 	}
 
-	if err := NotEmpty(&value.Title); err != nil {
-		return err
-	}
-
-	value.Slug = naming.Slugify(value.Title)
-
-	if err := NotEmpty(&value.Slug); err != nil {
-		return err
-	}
-
 	if err := ParentExists(&value.FullPath); err != nil {
 		return err
 	}
@@ -111,7 +123,7 @@ func manuscriptBase(value *ctypes.Manuscript) error {
 		return err
 	}
 
-	isChild, err = ctypes.RootFolder(value.RootFolder).IsChild(value.FullPath)
+	isChild, err := ctypes.RootFolder(value.RootFolder).IsChild(value.FullPath)
 	if err != nil {
 		return err
 	}

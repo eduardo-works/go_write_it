@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS manuscripts (
     project_type   TEXT NOT NULL,
     context        TEXT NOT NULL,
     part           INTEGER NOT NULL DEFAULT 0,
-    file_index     INTEGER NOT NULL,
+    file_index     INTEGER NOT NULL DEFAULT 0,
     version        INTEGER NOT NULL,
     created_at     TEXT NOT NULL,
     updated_at     TEXT NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS manuscripts (
 
     CHECK (project_type IN ('standalone', 'chaptered', 'parted')),
     CHECK (part BETWEEN 0 AND 99),
-    CHECK (file_index > 0),
+    CHECK (file_index >= 0),
     CHECK (version > 0),
     CHECK (updated_at >= created_at)
 );
