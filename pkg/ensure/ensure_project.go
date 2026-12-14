@@ -24,8 +24,16 @@ func ProjectCandidate(value *ctypes.Project) error {
 		return err
 	}
 
+	if err := projectCandidateFolderName(*path); err != nil {
+		return err
+	}
+
 	if filepath.Base(*path) != value.Slug {
 		*path = filepath.Join(*path, value.Slug)
+	}
+
+	if err := projectCandidateFolderName(*path); err != nil {
+		return err
 	}
 
 	if err := ParentExists(path); err != nil {
@@ -36,7 +44,12 @@ func ProjectCandidate(value *ctypes.Project) error {
 		return err
 	}
 
-	name := filepath.Base(*path)
+	return nil
+}
+
+// projectCandidateFolderName rejects reserved project folder names.
+func projectCandidateFolderName(path string) error {
+	name := filepath.Base(path)
 
 	if layout.MatchesFolder(name) {
 		terminal.Warning("Reserved project folder name: %q.", name)

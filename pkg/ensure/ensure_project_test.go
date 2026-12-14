@@ -122,16 +122,16 @@ func TestProjectCandidate(t *testing.T) {
 			wantErr: errs.ErrEnsureProjectCandidate,
 		},
 		{
-			name:    "folder name differs from slug",
+			name:    "nonexistent destination folder",
 			path:    filepath.Join(root, "another-project"),
 			title:   "My Project",
-			wantErr: errs.ErrEnsureProjectCandidate,
+			wantErr: errs.ErrEnsureExists,
 		},
 		{
-			name:    "folder name has different case",
+			name:    "nonexistent destination folder with different case",
 			path:    filepath.Join(root, "My-Project"),
 			title:   "My Project",
-			wantErr: errs.ErrEnsureProjectCandidate,
+			wantErr: errs.ErrEnsureExists,
 		},
 	}
 
