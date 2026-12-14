@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/k0kubun/pp/v3"
 )
 
 // Fatal prints an error message and terminates the application.
@@ -14,7 +16,7 @@ func Fatal(message string, args ...any) {
 
 // Error prints an error message.
 func Error(message string, args ...any) {
-	Line("{Bold}{Red}  ✖ :{Reset} {RedBright}"+message, args...)
+	Line("{Bold}{Red}  ✖ :{Reset} {CyanBright}"+message, args...)
 }
 
 // Warning prints a warning message.
@@ -29,7 +31,7 @@ func Success(message string, args ...any) {
 
 // Info prints an informational message.
 func Info(message string, args ...any) {
-	Line("{Bold}{Cyan}  ℹ :{Reset} "+message, args...)
+	Line("{Bold}{Cyan}  ℹ :{Reset} {BlackBright}"+message, args...)
 }
 
 // Debug prints a diagnostic message.
@@ -54,6 +56,13 @@ func Line(message string, args ...any) {
 	}
 
 	fmt.Println(replace(message) + Reset)
+}
+
+// Dump prints a formatted representation of the given values.
+func Dump(values ...any) {
+	for _, value := range values {
+		fmt.Println(pp.Sprint(value))
+	}
 }
 
 // normalizeArgs converts error arguments into their message strings.

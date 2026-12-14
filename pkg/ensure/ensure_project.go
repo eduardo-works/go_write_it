@@ -20,6 +20,14 @@ func ProjectCandidate(value *ctypes.Project) error {
 
 	path := (*string)(&value.RootFolder)
 
+	if err := resolveExpandPath(path); err != nil {
+		return err
+	}
+
+	if filepath.Base(*path) != value.Slug {
+		*path = filepath.Join(*path, value.Slug)
+	}
+
 	if err := ParentExists(path); err != nil {
 		return err
 	}
@@ -32,16 +40,6 @@ func ProjectCandidate(value *ctypes.Project) error {
 
 	if layout.MatchesFolder(name) {
 		terminal.Warning("Reserved project folder name: %q.", name)
-		return errs.ErrEnsureProjectCandidate
-	}
-
-	if name != value.Slug {
-		terminal.Warning(
-			"Project folder name %q must match the project slug %q.",
-			name,
-			value.Slug,
-		)
-
 		return errs.ErrEnsureProjectCandidate
 	}
 

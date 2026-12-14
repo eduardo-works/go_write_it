@@ -7,6 +7,7 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 	"github.com/jmoiron/sqlx"
+	_ "modernc.org/sqlite"
 )
 
 const DBFile = ".writeit_data"
