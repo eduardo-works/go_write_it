@@ -39,3 +39,9 @@ type Manuscript struct {
 	CreatedAt     string      `db:"created_at"`
 	UpdatedAt     string      `db:"updated_at"`
 }
+
+type OpVerManuscript struct {
+	OpID         int64  `db:"id"`
+	ManuscriptID int64  `db:"manuscript_id"`
+	Title        string `db:"title"`
+}

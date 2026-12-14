@@ -19,7 +19,8 @@ func (r *RootFolder) Trim() {
 func (r RootFolder) IsChild(path string) (bool, error) {
 	relative, err := filepath.Rel(string(r), path)
 	if err != nil {
-		return false, err
+		terminal.Debug("Is Child error: %v", err)
+		return false, errs.ErrNotChild
 	}
 
 	return relative != "." &&
@@ -58,6 +59,22 @@ func (r *RootFolder) Resolve() error {
 	}
 
 	return r.findProjectRoot(path)
+}
+
+// Relative returns the path relative to the project root folder.
+// It fails if the given path is outside the project root.
+func (r *RootFolder) Relative(path string) (string, error) {
+	child, err := r.IsChild(path)
+	if err != nil {
+		return "", err
+	}
+
+	if !child {
+		terminal.Warning("Path is outside the project root: %q", path)
+		return "", errs.ErrNotChild
+	}
+
+	return filepath.Rel(string(*r), path)
 }
 
 func (r *RootFolder) findProjectRoot(path string) error {

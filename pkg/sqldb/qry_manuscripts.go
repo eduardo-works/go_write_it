@@ -1,6 +1,35 @@
 package sqldb
 
-import "github.com/eduardo-works/go_writeit/pkg/ctypes"
+import (
+	"database/sql"
+	"errors"
+
+	"github.com/eduardo-works/go_writeit/pkg/ctypes"
+	"github.com/eduardo-works/go_writeit/pkg/errs"
+)
+
+// GetManuscript returns the manuscript matching the given ID.
+func GetManuscript(id int64) (ctypes.Manuscript, error) {
+	var manuscript ctypes.Manuscript
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		WHERE id = ?
+	`
+
+	err := conn.Get(
+		&manuscript,
+		query,
+		id,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return manuscript, errs.ErrManuscriptNotFound
+	}
+
+	return manuscript, err
+}
 
 // CreateManuscript inserts a new manuscript into the database.
 func CreateManuscript(manuscript ctypes.Manuscript) error {
@@ -73,4 +102,56 @@ func ActiveManuscriptSlugExists(m ctypes.Manuscript) (bool, error) {
 	)
 
 	return exists, err
+}
+
+// GetManuscriptFromRelativePath returns the manuscript matching
+// the given relative path.
+func GetManuscriptFromRelativePath(relativePath string) (ctypes.Manuscript, error) {
+	var manuscript ctypes.Manuscript
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		WHERE relative_path = ?
+	`
+
+	err := conn.Get(
+		&manuscript,
+		query,
+		relativePath,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return manuscript, errs.ErrManuscriptNotFound
+	}
+
+	return manuscript, err
+}
+
+// GetLatestManuscript returns the highest version of a manuscript
+// within the given context and index.
+func GetLatestManuscript(context string, index int) (ctypes.Manuscript, error) {
+	var manuscript ctypes.Manuscript
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		WHERE context = ?
+		  AND file_index = ?
+		ORDER BY version DESC
+		LIMIT 1
+	`
+
+	err := conn.Get(
+		&manuscript,
+		query,
+		context,
+		index,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return manuscript, errs.ErrManuscriptNotFound
+	}
+
+	return manuscript, err
 }
