@@ -69,6 +69,10 @@ func Scaffold(p *ctypes.Project) (err error) {
 		return errs.ErrScaffold
 	}
 
+	if err := sqldb.CreateProject(*p); err != nil {
+		return errs.ErrScaffold
+	}
+
 	if err := g.Add(); err != nil {
 		terminal.Warning("Project created, but Git staging failed.")
 		return nil

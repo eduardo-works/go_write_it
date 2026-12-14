@@ -40,7 +40,7 @@ func init() {
 	flags.StringVarP(
 		&createProject.Phone,
 		"phone",
-		"p",
+		"o",
 		conf.AuthorPhone,
 		"Author phone",
 	)
@@ -56,7 +56,7 @@ func init() {
 	flags.IntVarP(
 		&createProject.Parts,
 		"parts",
-		"n",
+		"p",
 		0,
 		"Number of project parts",
 	)

@@ -62,3 +62,27 @@ func CanCreateManuscript() bool {
 
 	return true
 }
+
+// IsManuscriptTitleAvailable reports whether the manuscript slug
+// is available among the latest versions of other manuscripts
+// within the same context.
+func IsManuscriptTitleAvailable(m ctypes.Manuscript) bool {
+	exists, err := sqldb.ActiveManuscriptSlugExists(m)
+	if err != nil {
+		terminal.Debug("%v", err)
+		terminal.Error("Unable to validate manuscript title.")
+
+		return false
+	}
+
+	if exists {
+		terminal.Warning(
+			"An active manuscript with the title %q already exists in this context.",
+			m.Title,
+		)
+
+		return false
+	}
+
+	return true
+}

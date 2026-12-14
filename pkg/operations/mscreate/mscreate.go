@@ -37,12 +37,23 @@ func Add(path, title string) error {
 		return errs.ErrOpMsCreateFailure
 	}
 
-	if err := sqldb.AddOpManuscriptCreate(mnsc); err != nil {
-		terminal.Error("Failed to add manuscript to create operation: %q", mnsc.RelativePath)
+	if !preflight.IsManuscriptTitleAvailable(mnsc) {
 		return errs.ErrOpMsCreateFailure
 	}
 
-	terminal.Info("Manuscript added to create operation: %q", mnsc.RelativePath)
+	if err := sqldb.AddOpManuscriptCreate(mnsc); err != nil {
+		terminal.Error(
+			"Failed to add manuscript to create operation: %q",
+			mnsc.RelativePath,
+		)
+
+		return errs.ErrOpMsCreateFailure
+	}
+
+	terminal.Info(
+		"Manuscript added to create operation: %q",
+		mnsc.RelativePath,
+	)
 
 	return nil
 }
@@ -64,7 +75,7 @@ func Process() int {
 	processed := 0
 
 	for _, item := range items {
-		if err := ProcessManuscript(item); err == nil {
+		if err := processManuscript(item); err == nil {
 			processed++
 		}
 	}

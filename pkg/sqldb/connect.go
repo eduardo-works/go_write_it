@@ -3,6 +3,7 @@ package sqldb
 import (
 	"path/filepath"
 
+	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/ensure"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
@@ -18,21 +19,26 @@ var (
 	conn       *sqlx.DB
 )
 
-// Connect establishes the shared database connection
-// and initializes its schema.
-func Connect(folder string) {
+// Connect resolves the project root folder, establishes the shared
+// database connection and initializes its schema.
+func Connect(path string) {
 	if conn != nil {
 		return
 	}
 
-	path, err := filepath.Abs(folder)
-	if err != nil {
-		terminal.Debug("%v", err)
-		terminal.Fatal("Unable to resolve the project folder.")
+	root := ctypes.RootFolder(path)
+
+	if err := root.Resolve(); err != nil {
+		terminal.Fatal("Unable to resolve the project root folder.")
 		return
 	}
 
-	dbFile := filepath.Join(path, DBFile)
+	dbFile := filepath.Join(string(root), DBFile)
+
+	if err := ensure.IsFile(&dbFile); err != nil {
+		terminal.Fatal("Unable to locate the project database.")
+		return
+	}
 
 	connection, err := sqlx.Connect("sqlite", dbFile+"?_pragma=foreign_keys(1)")
 	if err != nil {
@@ -42,7 +48,7 @@ func Connect(folder string) {
 	}
 
 	conn = connection
-	rootFolder = path
+	rootFolder = string(root)
 	file = dbFile
 
 	if err := createSchema(); err != nil {
@@ -100,11 +106,9 @@ func Create(folder string) error {
 	rootFolder = folder
 	file = dbFile
 
-	defer Close()
-
 	if err := createSchema(); err != nil {
 		terminal.Debug("%v", err)
-		terminal.Warning("Unable to initialize the database schema.")
+		terminal.Error("Unable to initialize the database schema.")
 		return errs.ErrDBCreate
 	}
 
