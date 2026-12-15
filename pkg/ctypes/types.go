@@ -45,3 +45,29 @@ type OpVerManuscript struct {
 	ManuscriptID int64  `db:"manuscript_id"`
 	Title        string `db:"title"`
 }
+
+type OpInsertManuscript struct {
+	ID            int64       `db:"id"`
+	ReferenceID   int64       `db:"reference_id"`
+	Reference     Manuscript  `db:"-"`
+	RootFolder    string      `db:"root_folder"`
+	ContextFolder string      `db:"context_folder"`
+	FullPath      string      `db:"full_path"`
+	RelativePath  string      `db:"relative_path"`
+	BaseName      string      `db:"base_name"`
+	Title         string      `db:"title"`
+	Slug          string      `db:"slug"`
+	ProjectType   ProjectType `db:"project_type"`
+	Context       string      `db:"context"`
+	Part          int         `db:"part"`
+	Index         int         `db:"file_index"`
+	Version       int         `db:"version"`
+}
+
+type OpInsertManuscriptRename struct {
+	ID           int64              `db:"id"`
+	OperationID  int64              `db:"operation_id"`
+	Operation    OpInsertManuscript `db:"-"`
+	ManuscriptID int64              `db:"manuscript_id"`
+	Manuscript   Manuscript         `db:"-"`
+}

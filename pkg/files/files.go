@@ -61,6 +61,22 @@ func OverwriteFile(file, content string) error {
 	)
 }
 
+// RemoveFile removes an existing file.
+func RemoveFile(file string) error {
+	if err := ensure.IsFile(&file); err != nil {
+		return errs.ErrFileRemove
+	}
+
+	if err := os.Remove(file); err != nil {
+		terminal.Warning("Could not remove the file %q: %v", file, err)
+		return errs.ErrFileRemove
+	}
+
+	terminal.Info("File removed %q", file)
+
+	return nil
+}
+
 // writeFile writes content using the provided file opening flags.
 func writeFile(file, content string, flags int) error {
 	f, err := os.OpenFile(

@@ -3,8 +3,10 @@ package sqldb
 import (
 	"database/sql"
 	"errors"
+	"strings"
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
+	"github.com/eduardo-works/go_writeit/pkg/ensure"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 )
 
@@ -66,6 +68,75 @@ func CreateManuscript(manuscript ctypes.Manuscript) error {
 			:updated_at
 		)
 	`
+
+	_, err := conn.NamedExec(query, manuscript)
+
+	return err
+}
+
+// UpdateManuscript updates an existing manuscript in the database.
+// UpdateManuscript updates only non-empty fields of an existing manuscript.
+func UpdateManuscript(manuscript ctypes.Manuscript) error {
+	var fields []string
+
+	manuscript.UpdatedAt = ensure.Today()
+	fields = append(fields, "updated_at = :updated_at")
+
+	if manuscript.RootFolder != "" {
+		fields = append(fields, "root_folder = :root_folder")
+	}
+
+	if manuscript.ContextFolder != "" {
+		fields = append(fields, "context_folder = :context_folder")
+	}
+
+	if manuscript.FullPath != "" {
+		fields = append(fields, "full_path = :full_path")
+	}
+
+	if manuscript.RelativePath != "" {
+		fields = append(fields, "relative_path = :relative_path")
+	}
+
+	if manuscript.BaseName != "" {
+		fields = append(fields, "base_name = :base_name")
+	}
+
+	if manuscript.Title != "" {
+		fields = append(fields, "title = :title")
+	}
+
+	if manuscript.Slug != "" {
+		fields = append(fields, "slug = :slug")
+	}
+
+	if manuscript.ProjectType != "" {
+		fields = append(fields, "project_type = :project_type")
+	}
+
+	if manuscript.Context != "" {
+		fields = append(fields, "context = :context")
+	}
+
+	if manuscript.Part > 0 {
+		fields = append(fields, "part = :part")
+	}
+
+	if manuscript.Index > 0 {
+		fields = append(fields, "file_index = :file_index")
+	}
+
+	if manuscript.Version > 0 {
+		fields = append(fields, "version = :version")
+	}
+
+	if len(fields) == 0 {
+		return errs.ErrNotApplicable
+	}
+
+	query := "UPDATE manuscripts SET " +
+		strings.Join(fields, ", ") +
+		" WHERE id = :id"
 
 	_, err := conn.NamedExec(query, manuscript)
 
@@ -154,4 +225,33 @@ func GetLatestManuscript(context string, index int) (ctypes.Manuscript, error) {
 	}
 
 	return manuscript, err
+}
+
+// GetManuscriptsAfterIndex returns all manuscripts within a context
+// whose index is greater than the given index, in descending order.
+func GetManuscriptsAfterIndex(context string, index int) ([]ctypes.Manuscript, error) {
+	manuscripts := make([]ctypes.Manuscript, 0)
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		WHERE context = ?
+			AND file_index > ?
+		ORDER BY file_index DESC, version DESC
+	`
+
+	if err := conn.Select(
+		&manuscripts,
+		query,
+		context,
+		index,
+	); err != nil {
+		return manuscripts, err
+	}
+
+	if len(manuscripts) == 0 {
+		return manuscripts, errs.ErrNotApplicable
+	}
+
+	return manuscripts, nil
 }

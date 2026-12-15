@@ -17,6 +17,7 @@ var (
 	rootFolder string
 	file       string
 	conn       *sqlx.DB
+	trans      *sqlx.Tx
 )
 
 // Connect resolves the project root folder, establishes the shared

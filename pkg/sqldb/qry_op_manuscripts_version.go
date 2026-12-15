@@ -5,24 +5,6 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 )
 
-// AddOpManuscriptVersion registers a pending manuscript version operation.
-func AddOpManuscriptVersion(manuscriptID int64, title string) error {
-	query := `
-		INSERT INTO op_manuscripts_version (
-			manuscript_id,
-			title
-		) VALUES (?, ?)
-	`
-
-	_, err := conn.Exec(
-		query,
-		manuscriptID,
-		title,
-	)
-
-	return err
-}
-
 // GetOpManuscriptsVersions returns all pending manuscript version operations.
 func GetOpManuscriptsVersions() ([]ctypes.OpVerManuscript, error) {
 	var operations []ctypes.OpVerManuscript
@@ -42,6 +24,24 @@ func GetOpManuscriptsVersions() ([]ctypes.OpVerManuscript, error) {
 	}
 
 	return operations, nil
+}
+
+// AddOpManuscriptVersion registers a pending manuscript version operation.
+func AddOpManuscriptVersion(manuscriptID int64, title string) error {
+	query := `
+		INSERT INTO op_manuscripts_version (
+			manuscript_id,
+			title
+		) VALUES (?, ?)
+	`
+
+	_, err := conn.Exec(
+		query,
+		manuscriptID,
+		title,
+	)
+
+	return err
 }
 
 // DeleteOpManuscriptVersion removes a pending manuscript version operation.

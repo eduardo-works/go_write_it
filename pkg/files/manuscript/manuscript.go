@@ -49,6 +49,27 @@ func Version(m ctypes.Manuscript, title string) (ctypes.Manuscript, error) {
 	return m, nil
 }
 
+// InsertRename prepares and writes a manuscript with an incremented index.
+func InsertRename(m ctypes.Manuscript) (*ctypes.Manuscript, error) {
+	renamed := m
+	renamed.Index += 10
+
+	if err := resolver.ResolveManuscriptPaths(&renamed); err != nil {
+		return nil, errs.ErrFileManuscript
+	}
+
+	content, err := files.ReadFile(m.FullPath)
+	if err != nil {
+		return nil, errs.ErrFileManuscript
+	}
+
+	if err := files.WriteFile(renamed.FullPath, content); err != nil {
+		return nil, errs.ErrFileManuscript
+	}
+
+	return &renamed, nil
+}
+
 func replaceTitle(content, title string) string {
 	lines := strings.SplitN(content, ctypes.LineBreak, 2)
 
