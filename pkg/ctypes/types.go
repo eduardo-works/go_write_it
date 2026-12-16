@@ -40,6 +40,15 @@ type Manuscript struct {
 	UpdatedAt     string      `db:"updated_at"`
 }
 
+type Part struct {
+	Folder         string
+	Part           int
+	Title          string
+	Name           string
+	Epigraph       string
+	EpigraphAuthor string
+}
+
 type OpVerManuscript struct {
 	OpID         int64  `db:"id"`
 	ManuscriptID int64  `db:"manuscript_id"`

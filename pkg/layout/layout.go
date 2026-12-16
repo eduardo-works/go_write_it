@@ -12,6 +12,14 @@ func Get(key Key, args ...any) string {
 	}
 
 	if !exists {
+		value, exists = valuesOtherLabels[key]
+	}
+
+	if !exists {
+		value, exists = valuesFiles[key]
+	}
+
+	if !exists {
 		panic(fmt.Sprintf("unknown layout key: %q", key))
 	}
 
@@ -24,5 +32,5 @@ func Get(key Key, args ...any) string {
 
 // Matches reports whether the name matches any known layout element.
 func Matches(name string) bool {
-	return MatchesFolder(name) || MatchesLabel(name)
+	return MatchesFolder(name) || MatchesLabel(name) || MatchesOtherLabel(name)
 }

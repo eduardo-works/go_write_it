@@ -33,6 +33,27 @@ func GetManuscript(id int64) (ctypes.Manuscript, error) {
 	return manuscript, err
 }
 
+// GetManuscripts returns all manuscripts ordered by their relative paths.
+func GetManuscripts() ([]ctypes.Manuscript, error) {
+	var manuscripts []ctypes.Manuscript
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		ORDER BY relative_path ASC
+	`
+
+	if err := conn.Select(&manuscripts, query); err != nil {
+		return nil, err
+	}
+
+	if len(manuscripts) == 0 {
+		return nil, errs.ErrNotApplicable
+	}
+
+	return manuscripts, nil
+}
+
 // CreateManuscript inserts a new manuscript into the database.
 func CreateManuscript(manuscript ctypes.Manuscript) error {
 	query := `

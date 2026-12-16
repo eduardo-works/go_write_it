@@ -1,11 +1,13 @@
 package manuscript
 
 import (
+	"path/filepath"
 	"strings"
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/files"
+	"github.com/eduardo-works/go_writeit/pkg/parse"
 	"github.com/eduardo-works/go_writeit/pkg/resolver"
 )
 
@@ -68,6 +70,33 @@ func InsertRename(m ctypes.Manuscript) (*ctypes.Manuscript, error) {
 	}
 
 	return &renamed, nil
+}
+
+// Normalize normalizes an existing manuscript filename.
+func Normalize(path string) error {
+	m, err := parse.ManuscriptImport(&path)
+	if err != nil {
+		return errs.ErrNormalizer
+	}
+
+	if filepath.Clean(path) == m.FullPath {
+		return nil
+	}
+
+	content, err := files.ReadFile(path)
+	if err != nil {
+		return errs.ErrNormalizer
+	}
+
+	if err := files.WriteFile(m.FullPath, content); err != nil {
+		return errs.ErrNormalizer
+	}
+
+	if err := files.RemoveFile(path); err != nil {
+		return errs.ErrNormalizer
+	}
+
+	return nil
 }
 
 func replaceTitle(content, title string) string {

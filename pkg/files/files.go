@@ -104,3 +104,24 @@ func writeFile(file, content string, flags int) error {
 
 	return nil
 }
+
+// ReadTitle reads the mandatory level-one Markdown heading
+// from the first non-empty line of a file.
+func ReadTitle(file string) (string, error) {
+	content, err := ReadFile(file)
+	if err != nil {
+		return "", err
+	}
+
+	line, _, _ := strings.Cut(content, "\n")
+
+	title, found := strings.CutPrefix(line, "# ")
+	title = strings.TrimSpace(title)
+
+	if !found || title == "" {
+		terminal.Warning("Missing or invalid title in file %q", file)
+		return "", errs.ErrFileRead
+	}
+
+	return title, nil
+}
