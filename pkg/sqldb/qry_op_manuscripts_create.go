@@ -3,6 +3,7 @@ package sqldb
 import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/jmoiron/sqlx"
 )
 
 // GetOpManuscriptsCreate returns all pending manuscript creation
@@ -16,7 +17,11 @@ func GetOpManuscriptsCreate() ([]ctypes.Manuscript, error) {
 		ORDER BY relative_path DESC
 	`
 
-	if err := conn.Select(&manuscripts, query); err != nil {
+	if err := sqlx.Select(
+		ActiveConn(),
+		&manuscripts,
+		query,
+	); err != nil {
 		return manuscripts, err
 	}
 
@@ -63,7 +68,11 @@ func AddOpManuscriptCreate(manuscript ctypes.Manuscript) error {
 		)
 	`
 
-	_, err := conn.NamedExec(query, manuscript)
+	_, err := sqlx.NamedExec(
+		ActiveConn(),
+		query,
+		manuscript,
+	)
 
 	return err
 }
@@ -75,7 +84,7 @@ func DeleteOpManuscriptCreate(m ctypes.Manuscript) error {
 		WHERE relative_path = ?
 	`
 
-	_, err := conn.Exec(query, m.RelativePath)
+	_, err := ActiveConn().Exec(query, m.RelativePath)
 
 	return err
 }

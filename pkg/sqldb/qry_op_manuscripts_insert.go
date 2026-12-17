@@ -3,6 +3,7 @@ package sqldb
 import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/jmoiron/sqlx"
 )
 
 // GetOpManuscriptInserts returns all pending manuscript insertion operations.
@@ -15,7 +16,11 @@ func GetOpManuscriptInserts() ([]ctypes.OpInsertManuscript, error) {
 		ORDER BY context ASC, file_index DESC
 	`
 
-	if err := conn.Select(&operations, query); err != nil {
+	if err := sqlx.Select(
+		ActiveConn(),
+		&operations,
+		query,
+	); err != nil {
 		return operations, err
 	}
 
@@ -26,25 +31,42 @@ func GetOpManuscriptInserts() ([]ctypes.OpInsertManuscript, error) {
 	return operations, nil
 }
 
-// GetOpManuscriptInsertRenames returns all pending manuscript
-// rename operations ordered by the insertion relative path.
-func GetOpManuscriptInsertRenames(ctypes.OpInsertManuscript) ([]ctypes.OpInsertManuscriptRename, error) {
+// GetOpManuscriptInsertRenames returns all pending rename operations
+// associated with the given insertion, ordered by manuscript
+// relative path in descending order.
+func GetOpManuscriptInsertRenames(oim ctypes.OpInsertManuscript) ([]ctypes.OpInsertManuscriptRename, error) {
 	query := `
 		SELECT r.*
 		FROM op_manuscripts_insert_rename AS r
-		INNER JOIN op_manuscripts_insert AS o
-			ON o.id = r.operation_id
-		ORDER BY o.relative_path DESC
+		INNER JOIN manuscripts AS m
+			ON m.id = r.manuscript_id
+		WHERE r.operation_id = ?
+		ORDER BY m.relative_path DESC
 	`
 
 	var items []ctypes.OpInsertManuscriptRename
 
-	if err := conn.Select(&items, query); err != nil {
+	if err := sqlx.Select(
+		ActiveConn(),
+		&items,
+		query,
+		oim.ID,
+	); err != nil {
 		return nil, err
 	}
 
 	if len(items) == 0 {
 		return nil, errs.ErrNotApplicable
+	}
+
+	for i := range items {
+		m, err := GetManuscript(items[i].ManuscriptID)
+		if err != nil {
+			return nil, err
+		}
+
+		items[i].Manuscript = m
+		items[i].Operation = oim
 	}
 
 	return items, nil
@@ -84,7 +106,11 @@ func AddOpManuscriptInsert(m *ctypes.OpInsertManuscript) error {
 		)
 	`
 
-	result, err := conn.NamedExec(query, m)
+	result, err := sqlx.NamedExec(
+		ActiveConn(),
+		query,
+		m,
+	)
 	if err != nil {
 		return err
 	}
@@ -104,7 +130,7 @@ func AddOpManuscriptInsertRename(i ctypes.OpInsertManuscript, m ctypes.Manuscrip
 		) VALUES (?, ?)
 	`
 
-	_, err := conn.Exec(
+	_, err := ActiveConn().Exec(
 		query,
 		i.ID,
 		m.ID,
@@ -120,7 +146,7 @@ func DeleteOpManuscriptInsert(m ctypes.OpInsertManuscript) error {
 		WHERE id = ?
 	`
 
-	_, err := conn.Exec(query, m.ID)
+	_, err := ActiveConn().Exec(query, m.ID)
 
 	return err
 }
@@ -132,7 +158,7 @@ func DeleteOpManuscriptInsertRename(m ctypes.OpInsertManuscriptRename) error {
 		WHERE id = ?
 	`
 
-	_, err := conn.Exec(query, m.ID)
+	_, err := ActiveConn().Exec(query, m.ID)
 
 	return err
 }

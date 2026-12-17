@@ -48,6 +48,9 @@ func Connect(path string) {
 		return
 	}
 
+	connection.SetMaxOpenConns(1)
+	connection.SetMaxIdleConns(1)
+
 	conn = connection
 	rootFolder = string(root)
 	file = dbFile
@@ -60,9 +63,13 @@ func Connect(path string) {
 	}
 }
 
-// Close closes the shared database connection
-// and resets the database state.
+// Close rolls back any active transaction, closes the shared
+// database connection and resets the database state.
 func Close() {
+	if err := Rollback(); err != nil {
+		terminal.Warning("Unable to roll back the active transaction.")
+	}
+
 	if conn == nil {
 		return
 	}
@@ -79,7 +86,7 @@ func Close() {
 
 // Create creates a new project database and initializes its schema.
 // It fails if the database already exists or a connection is active.
-// The database connection is closed before returning.
+// The database connection remains open on success.
 func Create(folder string) error {
 	if conn != nil {
 		terminal.Warning("A database connection is already active.")
@@ -103,15 +110,34 @@ func Create(folder string) error {
 		return errs.ErrDBCreate
 	}
 
+	connection.SetMaxOpenConns(1)
+	connection.SetMaxIdleConns(1)
+
 	conn = connection
 	rootFolder = folder
 	file = dbFile
 
 	if err := createSchema(); err != nil {
+		Close()
+
 		terminal.Debug("%v", err)
 		terminal.Error("Unable to initialize the database schema.")
 		return errs.ErrDBCreate
 	}
 
 	return nil
+}
+
+// ActiveConn returns the active transaction or database connection.
+// It returns nil if no connection is available.
+func ActiveConn() sqlx.Ext {
+	if trans != nil {
+		return trans
+	}
+
+	if conn == nil {
+		return nil
+	}
+
+	return conn
 }

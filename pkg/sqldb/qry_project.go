@@ -6,9 +6,10 @@ import (
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/jmoiron/sqlx"
 )
 
-// CreateProject creates a project into the database.
+// CreateProject inserts a new project into the database.
 func CreateProject(project ctypes.Project) error {
 	query := `
 		INSERT INTO projects (
@@ -38,14 +39,18 @@ func CreateProject(project ctypes.Project) error {
 		)
 	`
 
-	_, err := conn.NamedExec(query, project)
+	_, err := sqlx.NamedExec(
+		ActiveConn(),
+		query,
+		project,
+	)
 
 	return err
 }
 
 // GetProject returns the project stored in the database.
 //
-// Returns sql.ErrNoRows if no project exists.
+// Returns errs.ErrProjectNotFound if no project exists.
 func GetProject() (ctypes.Project, error) {
 	var project ctypes.Project
 
@@ -55,7 +60,11 @@ func GetProject() (ctypes.Project, error) {
 		WHERE id = 1
 	`
 
-	err := conn.Get(&project, query)
+	err := sqlx.Get(
+		ActiveConn(),
+		&project,
+		query,
+	)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return project, errs.ErrProjectNotFound

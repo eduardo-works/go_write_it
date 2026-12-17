@@ -3,6 +3,7 @@ package sqldb
 import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/jmoiron/sqlx"
 )
 
 // GetOpManuscriptsVersions returns all pending manuscript version operations.
@@ -15,7 +16,11 @@ func GetOpManuscriptsVersions() ([]ctypes.OpVerManuscript, error) {
 		ORDER BY manuscript_id DESC
 	`
 
-	if err := conn.Select(&operations, query); err != nil {
+	if err := sqlx.Select(
+		ActiveConn(),
+		&operations,
+		query,
+	); err != nil {
 		return operations, err
 	}
 
@@ -35,7 +40,7 @@ func AddOpManuscriptVersion(manuscriptID int64, title string) error {
 		) VALUES (?, ?)
 	`
 
-	_, err := conn.Exec(
+	_, err := ActiveConn().Exec(
 		query,
 		manuscriptID,
 		title,
@@ -51,7 +56,7 @@ func DeleteOpManuscriptVersion(operation ctypes.OpVerManuscript) error {
 		WHERE id = ?
 	`
 
-	_, err := conn.Exec(query, operation.OpID)
+	_, err := ActiveConn().Exec(query, operation.OpID)
 
 	return err
 }
@@ -69,7 +74,8 @@ func OpManuscriptVersionExists(manuscriptID int64) (bool, error) {
 		)
 	`
 
-	err := conn.Get(
+	err := sqlx.Get(
+		ActiveConn(),
 		&exists,
 		query,
 		manuscriptID,

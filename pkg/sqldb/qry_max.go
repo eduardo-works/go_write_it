@@ -6,6 +6,7 @@ import (
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/jmoiron/sqlx"
 )
 
 // GetHighestRevision returns the manuscript with the highest index
@@ -14,7 +15,7 @@ import (
 // If index is zero, all indexes are considered.
 // Otherwise, only revisions of the specified index are considered.
 //
-// Returns sql.ErrNoRows if no manuscript is found.
+// Returns errs.ErrManuscriptNotFound if no manuscript is found.
 func GetHighestRevision(context string, index int) (ctypes.Manuscript, error) {
 	var manuscript ctypes.Manuscript
 
@@ -36,7 +37,8 @@ func GetHighestRevision(context string, index int) (ctypes.Manuscript, error) {
 		LIMIT 1
 	`
 
-	err := conn.Get(
+	err := sqlx.Get(
+		ActiveConn(),
 		&manuscript,
 		query,
 		args...,
