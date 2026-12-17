@@ -11,8 +11,28 @@ import (
 )
 
 // CanNormalize checks whether the project meets the requirements
-// for filename normalization.
+// for filename normalization, including a clean Git repository.
 func CanNormalize(p ctypes.Project) bool {
+	if !CanImport(p) {
+		return false
+	}
+
+	g, err := git.New(p)
+	if err != nil {
+		return false
+	}
+
+	if !g.IsClean() {
+		terminal.Warning("Git repository must be clean before normalizing files.")
+		return false
+	}
+
+	return true
+}
+
+// CanImport checks whether the project is inside a Git repository
+// and has no manuscripts registered in the database.
+func CanImport(p ctypes.Project) bool {
 	g, err := git.New(p)
 	if err != nil {
 		return false
@@ -20,11 +40,6 @@ func CanNormalize(p ctypes.Project) bool {
 
 	if !g.IsRepository() {
 		terminal.Warning("Project must be inside a Git repository.")
-		return false
-	}
-
-	if !g.IsClean() {
-		terminal.Warning("Git repository must be clean before normalizing files.")
 		return false
 	}
 
@@ -37,7 +52,7 @@ func CanNormalize(p ctypes.Project) bool {
 
 	if len(manuscripts) > 0 {
 		terminal.Warning(
-			"Cannot normalize files while manuscripts are registered in the database.",
+			"Cannot import or normalize files while manuscripts are registered in the database.",
 		)
 		return false
 	}
