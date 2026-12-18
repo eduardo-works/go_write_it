@@ -79,11 +79,14 @@ func Add(path, title string) error {
 func Process() int {
 	tiItems, err := sqldb.GetOpManuscriptInserts()
 	if err != nil {
-		if !errors.Is(err, errs.ErrNotApplicable) {
-			terminal.Debug("%v", err)
+		if errors.Is(err, errs.ErrNotApplicable) {
+			return 0
 		}
 
-		return 0
+		terminal.Debug("%v", err)
+		terminal.Error("Failed to retrieve pending manuscript insertions.")
+
+		return 1
 	}
 
 	failures := 0

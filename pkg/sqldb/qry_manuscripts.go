@@ -60,6 +60,42 @@ func GetManuscripts() ([]ctypes.Manuscript, error) {
 	return manuscripts, nil
 }
 
+// GetManuscriptsWithIndexHigher returns all manuscripts following the
+// reference manuscript within the same part of a split operation.
+func GetManuscriptsWithIndexHigher(opip ctypes.OpInsertPart) ([]ctypes.Manuscript, error) {
+	if !opip.IsSplit() {
+		return nil, errs.ErrNotApplicable
+	}
+
+	m := opip.Manuscript
+
+	var manuscripts []ctypes.Manuscript
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		WHERE context = ?
+		  AND file_index > ?
+		ORDER BY file_index ASC, version ASC
+	`
+
+	if err := sqlx.Select(
+		ActiveConn(),
+		&manuscripts,
+		query,
+		m.Context,
+		m.Index,
+	); err != nil {
+		return nil, err
+	}
+
+	if len(manuscripts) == 0 {
+		return nil, errs.ErrNotApplicable
+	}
+
+	return manuscripts, nil
+}
+
 // CreateManuscript inserts a new manuscript into the database.
 func CreateManuscript(manuscript ctypes.Manuscript) error {
 	query := `
@@ -289,4 +325,76 @@ func GetManuscriptsAfterIndex(context string, index int) ([]ctypes.Manuscript, e
 	}
 
 	return manuscripts, nil
+}
+
+// GetManuscriptsByContext returns all manuscripts within the given
+// context, ordered by index and version in descending order.
+func GetManuscriptsByContext(context string) ([]ctypes.Manuscript, error) {
+	var manuscripts []ctypes.Manuscript
+
+	query := `
+		SELECT *
+		FROM manuscripts
+		WHERE context = ?
+		ORDER BY file_index DESC, version DESC
+	`
+
+	if err := sqlx.Select(
+		ActiveConn(),
+		&manuscripts,
+		query,
+		context,
+	); err != nil {
+		return nil, err
+	}
+
+	if len(manuscripts) == 0 {
+		return nil, errs.ErrNotApplicable
+	}
+
+	return manuscripts, nil
+}
+
+// ContextHasManuscripts reports whether the given context
+// contains any registered manuscripts.
+func ContextHasManuscripts(context string) (bool, error) {
+	var exists bool
+
+	query := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM manuscripts
+			WHERE context = ?
+		)
+	`
+
+	err := sqlx.Get(
+		ActiveConn(),
+		&exists,
+		query,
+		context,
+	)
+
+	return exists, err
+}
+
+// UpdateManuscriptRename updates the location and numbering
+// of an existing manuscript.
+func UpdateManuscriptRename(m ctypes.Manuscript) error {
+	query := `
+		UPDATE manuscripts
+		SET
+			context_folder = :context_folder,
+			full_path = :full_path,
+			relative_path = :relative_path,
+			base_name = :base_name,
+			context = :context,
+			part = :part,
+			file_index = :file_index
+		WHERE id = :id
+	`
+
+	_, err := sqlx.NamedExec(ActiveConn(), query, m)
+
+	return err
 }

@@ -80,3 +80,30 @@ type OpInsertManuscriptRename struct {
 	ManuscriptID int64              `db:"manuscript_id"`
 	Manuscript   Manuscript         `db:"-"`
 }
+
+type OpPartInsertParse struct {
+	IsFolder      bool
+	OriginalPath  string
+	ContextFolder string
+	PartPrevious  int
+	Part          int
+	Index         int
+}
+
+type OpInsertPart struct {
+	ID            int64      `db:"id"`
+	ManuscriptID  int64      `db:"manuscript_id"`
+	Manuscript    Manuscript `db:"-"`
+	Part          int        `db:"part"`
+	ContextFolder string     `db:"context_folder"`
+}
+
+type OpInsertPartRename struct {
+	ID           int64        `db:"id"`
+	OperationID  int64        `db:"operation_id"`
+	Operation    OpInsertPart `db:"-"`
+	ManuscriptID int64        `db:"manuscript_id"`
+	Manuscript   Manuscript   `db:"-"`
+	Part         int          `db:"part"`
+	Index        int          `db:"file_index"`
+}

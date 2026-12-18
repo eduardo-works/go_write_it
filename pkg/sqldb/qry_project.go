@@ -72,3 +72,17 @@ func GetProject() (ctypes.Project, error) {
 
 	return project, err
 }
+
+// IncrementProjectParts increases the project's total number of parts
+// by the given amount.
+func IncrementProjectParts(amount int) error {
+	query := `
+		UPDATE projects
+		SET parts = parts + ?
+		WHERE id = 1
+	`
+
+	_, err := ActiveConn().Exec(query, amount)
+
+	return err
+}

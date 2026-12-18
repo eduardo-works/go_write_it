@@ -1,6 +1,7 @@
 package manuscript
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -94,6 +95,15 @@ func Normalize(path string) error {
 
 	if err := files.RemoveFile(path); err != nil {
 		return errs.ErrNormalizer
+	}
+
+	return nil
+}
+
+// Rename moves a manuscript from its original path to its new path.
+func Rename(original, renamed ctypes.Manuscript) error {
+	if err := os.Rename(original.FullPath, renamed.FullPath); err != nil {
+		return errs.ErrFileManuscript
 	}
 
 	return nil

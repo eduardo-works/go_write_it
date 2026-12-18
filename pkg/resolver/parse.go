@@ -78,3 +78,17 @@ func parseNumber(path, prefix string) (int, error) {
 
 	return number, nil
 }
+
+// parseRelativePath returns the project-relative path of a folder
+// or manuscript, identifying files by their extension.
+func ParseRelativePath(path string) string {
+	path = strings.TrimRight(path, "/")
+	parts := strings.Split(path, "/")
+	last := parts[len(parts)-1]
+
+	if strings.Contains(last, ".") && len(parts) > 1 {
+		return strings.Join(parts[len(parts)-2:], "/")
+	}
+
+	return last
+}
