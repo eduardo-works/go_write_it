@@ -22,7 +22,7 @@ func CanCreateProject(project ctypes.Project) bool {
 		filepath.Dir(string(project.RootFolder)),
 	)
 
-	g, err := git.New()
+	g, err := git.NewFromProject(&project)
 	if err != nil {
 		return false
 	}

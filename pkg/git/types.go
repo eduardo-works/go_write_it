@@ -15,13 +15,19 @@ type Git struct {
 	project ctypes.Project
 }
 
-// New creates a Git instance and resolves the Git executable path.
+// New creates a Git instance for the current registered project.
 func New() (*Git, error) {
 	p, err := resolver.Project()
 	if err != nil {
 		return nil, errs.ErrGit
 	}
 
+	return NewFromProject(p)
+}
+
+// NewFromProject creates a Git instance using the supplied project
+// without accessing the database.
+func NewFromProject(p *ctypes.Project) (*Git, error) {
 	path, err := exec.LookPath("git")
 	if err != nil {
 		terminal.Error("Unable to locate Git executable: %s", err)

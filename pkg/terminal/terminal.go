@@ -33,6 +33,10 @@ func Success(message string, args ...any) {
 
 // Info prints an informational message.
 func Info(message string, args ...any) {
+	if !Verbose {
+		return
+	}
+
 	Line("{Bold}{Cyan}  ℹ :{Reset} {BlackBright}"+message, args...)
 }
 
