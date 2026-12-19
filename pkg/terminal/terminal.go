@@ -8,6 +8,8 @@ import (
 	"github.com/k0kubun/pp/v3"
 )
 
+var Verbose bool
+
 // Fatal prints an error message and terminates the application.
 func Fatal(message string, args ...any) {
 	Error(message, args...)
@@ -36,6 +38,10 @@ func Info(message string, args ...any) {
 
 // Debug prints a diagnostic message.
 func Debug(message string, args ...any) {
+	if !Verbose {
+		return
+	}
+
 	Line("{Bold}{Magenta}  ◆ :{Reset} "+message, args...)
 }
 

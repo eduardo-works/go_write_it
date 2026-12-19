@@ -20,6 +20,16 @@ var writeItCmd = &cobra.Command{
 	SilenceUsage:  true,
 }
 
+func init() {
+	writeItCmd.PersistentFlags().BoolVarP(
+		&terminal.Verbose,
+		"verbose",
+		"v",
+		false,
+		"Display detailed information",
+	)
+}
+
 func main() {
 	os.Exit(run())
 }
