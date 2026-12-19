@@ -9,6 +9,7 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/parse"
 	"github.com/eduardo-works/go_writeit/pkg/preflight"
 	"github.com/eduardo-works/go_writeit/pkg/resolver"
+	"github.com/eduardo-works/go_writeit/pkg/snapshot"
 	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
@@ -95,6 +96,10 @@ func Process() int {
 		if err := processTransaction(tiItem); err != nil {
 			failures++
 		}
+	}
+
+	if failures < len(tiItems) {
+		snapshot.Freeze()
 	}
 
 	return failures

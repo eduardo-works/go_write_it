@@ -8,6 +8,7 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/preflight"
 	"github.com/eduardo-works/go_writeit/pkg/resolver"
+	"github.com/eduardo-works/go_writeit/pkg/snapshot"
 	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
@@ -78,6 +79,10 @@ func Process() int {
 		if err := processManuscript(item); err == nil {
 			processed++
 		}
+	}
+
+	if processed > 0 {
+		snapshot.Freeze()
 	}
 
 	return processed

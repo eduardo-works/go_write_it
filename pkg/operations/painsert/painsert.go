@@ -6,6 +6,7 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/preflight"
+	"github.com/eduardo-works/go_writeit/pkg/snapshot"
 	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
@@ -105,6 +106,8 @@ func processOperation(p ctypes.Project, oip ctypes.OpInsertPart) error {
 	if err := sqldb.Commit(); err != nil {
 		return errs.ErrOpPAInsertFailure
 	}
+
+	snapshot.Freeze()
 
 	return nil
 }
