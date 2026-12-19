@@ -38,6 +38,24 @@ var theEnd = replacement{
 	Content:    "The End",
 }
 
+var partName = replacement{
+	Identifier: "%%%PartName",
+	Style:      "PART_NAME",
+	IsBlock:    true,
+}
+
+var partEpigraph = replacement{
+	Identifier: "%%%PartEpigraph",
+	Style:      "PART_EPIGRAPH",
+	IsBlock:    true,
+}
+
+var partEpigraphAuthor = replacement{
+	Identifier: "%%%PartEpigraphAuthor",
+	Style:      "PART_EPIGRAPH_AUTHOR",
+	IsBlock:    true,
+}
+
 // replaceAll applies all supported manuscript replacements.
 func replaceAll(content string) string {
 	content = replace(content, poem)
