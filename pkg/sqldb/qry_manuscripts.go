@@ -398,3 +398,15 @@ func UpdateManuscriptRename(m ctypes.Manuscript) error {
 
 	return err
 }
+
+// DeleteManuscript removes the given manuscript from the database.
+func DeleteManuscript(m ctypes.Manuscript) error {
+	query := `
+		DELETE FROM manuscripts
+		WHERE id = ?
+	`
+
+	_, err := ActiveConn().Exec(query, m.ID)
+
+	return err
+}
