@@ -17,7 +17,7 @@ func CanNormalize(p ctypes.Project) bool {
 		return false
 	}
 
-	g, err := git.New(p)
+	g, err := git.New()
 	if err != nil {
 		return false
 	}
@@ -33,7 +33,7 @@ func CanNormalize(p ctypes.Project) bool {
 // CanImport checks whether the project is inside a Git repository
 // and has no manuscripts registered in the database.
 func CanImport(p ctypes.Project) bool {
-	g, err := git.New(p)
+	g, err := git.New()
 	if err != nil {
 		return false
 	}

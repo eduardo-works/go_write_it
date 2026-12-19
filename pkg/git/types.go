@@ -5,6 +5,7 @@ import (
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
@@ -15,7 +16,13 @@ type Git struct {
 }
 
 // New creates a Git instance and resolves the Git executable path.
-func New(project ctypes.Project) (*Git, error) {
+func New() (*Git, error) {
+	p, err := sqldb.GetProject()
+	if err != nil {
+		terminal.Error("Could not locate project.")
+		return nil, errs.ErrGit
+	}
+
 	path, err := exec.LookPath("git")
 	if err != nil {
 		terminal.Error("Unable to locate Git executable: %s", err)
@@ -24,6 +31,6 @@ func New(project ctypes.Project) (*Git, error) {
 
 	return &Git{
 		gitPath: path,
-		project: project,
+		project: p,
 	}, nil
 }

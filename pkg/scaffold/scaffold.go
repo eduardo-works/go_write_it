@@ -34,7 +34,7 @@ func Scaffold(p *ctypes.Project) (err error) {
 		return errs.ErrScaffold
 	}
 
-	g, err := git.New(*p)
+	g, err := git.New()
 	if err != nil {
 		return errs.ErrScaffold
 	}

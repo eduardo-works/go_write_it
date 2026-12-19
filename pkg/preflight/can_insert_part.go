@@ -26,7 +26,7 @@ func CanInsertPart() bool {
 		return false
 	}
 
-	g, err := git.New(p)
+	g, err := git.New()
 	if err != nil {
 		return false
 	}
