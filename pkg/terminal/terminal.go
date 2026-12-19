@@ -49,6 +49,13 @@ func Blank() {
 	fmt.Println()
 }
 
+// Separator prints a horizontal separator surrounded by empty lines.
+func Separator() {
+	Blank()
+	Line("{GrayDark}--------------------")
+	Blank()
+}
+
 // Line prints a formatted message followed by a newline.
 func Line(message string, args ...any) {
 	if len(args) > 0 {
