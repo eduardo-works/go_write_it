@@ -1,9 +1,8 @@
 package main
 
 import (
-	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/normalizer"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 
 	"github.com/spf13/cobra"
 )
@@ -19,21 +18,16 @@ func init() {
 	projectCmd.AddCommand(projectNormalizeCmd)
 }
 
-// runProjectNormalize resolves the project and normalizes
-// its part and manuscript filenames.
+// runProjectNormalize normalizes project part and manuscript filenames.
 func runProjectNormalize(_ *cobra.Command, args []string) error {
-	rootFolder := ctypes.RootFolder(args[0])
-
-	if err := rootFolder.Resolve(); err != nil {
+	if err := openDatabase(args[0]); err != nil {
 		return err
 	}
 
-	sqldb.Connect(string(rootFolder))
-
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
 		return err
 	}
 
-	return normalizer.Normalize(p)
+	return normalizer.Normalize(*p)
 }

@@ -8,7 +8,7 @@ import (
 
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/layout"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
@@ -20,9 +20,8 @@ func New() (*Pandoc, error) {
 		return nil, errs.ErrPandoc
 	}
 
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
-		terminal.Error("Could not locate project.")
 		return nil, errs.ErrPandoc
 	}
 

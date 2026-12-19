@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/operations/painsert"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 
 	"github.com/spf13/cobra"
 )
@@ -19,10 +18,13 @@ func init() {
 	partCmd.AddCommand(partInsertCmd)
 }
 
+// runPartInsert registers and processes a part insertion operation.
 func runPartInsert(_ *cobra.Command, args []string) error {
 	path := args[0]
 
-	sqldb.Connect(path)
+	if err := openDatabase(path); err != nil {
+		return err
+	}
 
 	if err := painsert.Add(path); err != nil {
 		return err

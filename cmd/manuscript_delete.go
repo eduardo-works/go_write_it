@@ -2,7 +2,6 @@ package main
 
 import (
 	"github.com/eduardo-works/go_writeit/pkg/operations/msdelete"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 
 	"github.com/spf13/cobra"
 )
@@ -18,10 +17,13 @@ func init() {
 	manuscriptCmd.AddCommand(manuscriptDeleteCmd)
 }
 
+// runManuscriptDelete deletes the last manuscript in a context.
 func runManuscriptDelete(_ *cobra.Command, args []string) error {
 	path := args[0]
 
-	sqldb.Connect(path)
+	if err := openDatabase(path); err != nil {
+		return err
+	}
 
 	return msdelete.Delete(path)
 }

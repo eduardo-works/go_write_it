@@ -6,6 +6,7 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/preflight"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/snapshot"
 	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
@@ -54,9 +55,8 @@ func Process() int {
 
 	failures := 0
 
-	project, err := sqldb.GetProject()
+	project, err := resolver.Project()
 	if err != nil {
-		terminal.Error("Could not locate project.")
 		return 0
 	}
 

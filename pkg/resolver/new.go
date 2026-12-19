@@ -25,9 +25,8 @@ func ResolveNewManuscript(folder string, title string) (ctypes.Manuscript, error
 		return ctypes.Manuscript{}, err
 	}
 
-	p, err := sqldb.GetProject()
+	p, err := Project()
 	if err != nil {
-		terminal.Error("Failed to retrieve project.")
 		return ctypes.Manuscript{}, err
 	}
 

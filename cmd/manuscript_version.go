@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/operations/msversion"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 
 	"github.com/spf13/cobra"
 )
@@ -19,6 +18,7 @@ func init() {
 	manuscriptCmd.AddCommand(manuscriptVersionCmd)
 }
 
+// runManuscriptVersion registers and processes a manuscript version operation.
 func runManuscriptVersion(_ *cobra.Command, args []string) error {
 	path := args[0]
 	title := ""
@@ -27,7 +27,9 @@ func runManuscriptVersion(_ *cobra.Command, args []string) error {
 		title = args[1]
 	}
 
-	sqldb.Connect(path)
+	if err := openDatabase(path); err != nil {
+		return err
+	}
 
 	if err := msversion.Add(path, title); err != nil {
 		return err

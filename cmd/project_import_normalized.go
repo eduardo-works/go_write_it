@@ -1,9 +1,8 @@
 package main
 
 import (
-	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/importer"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 
 	"github.com/spf13/cobra"
@@ -20,27 +19,24 @@ func init() {
 	projectCmd.AddCommand(projectImportNormalizedCmd)
 }
 
-// runProjectImportNormalized resolves the project and imports
-// its normalized manuscripts into the database.
+// runProjectImportNormalized imports normalized manuscripts
+// into the project database.
 func runProjectImportNormalized(_ *cobra.Command, args []string) error {
-	rootFolder := ctypes.RootFolder(args[0])
-
-	if err := rootFolder.Resolve(); err != nil {
+	if err := openDatabase(args[0]); err != nil {
 		return err
 	}
 
-	sqldb.Connect(string(rootFolder))
-
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
 		return err
 	}
 
-	if err := importer.ImportFromNormalized(p); err != nil {
-		terminal.Error("Could not import files")
+	if err := importer.ImportFromNormalized(*p); err != nil {
+		terminal.Error("Could not import files.")
 		return err
 	}
 
-	terminal.Success("Files imported")
+	terminal.Success("Files imported.")
+
 	return nil
 }

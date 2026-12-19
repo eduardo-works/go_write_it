@@ -19,10 +19,8 @@ import (
 //
 // Returns ErrOpPAInsertFailure if the operation cannot be registered.
 func handleInsert(opip ctypes.OpPartInsertParse) error {
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
-		terminal.Debug("%v", err)
-		terminal.Error("Failed to retrieve project.")
 		return errs.ErrOpPAInsertFailure
 	}
 

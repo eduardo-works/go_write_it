@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/eduardo-works/go_writeit/pkg/assemble"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+
 	"github.com/spf13/cobra"
 )
 
@@ -18,8 +18,10 @@ func init() {
 }
 
 // runMasterAssemble assembles and saves the master manuscript.
-func runMasterAssemble(cmd *cobra.Command, args []string) error {
-	sqldb.Connect(args[0])
+func runMasterAssemble(_ *cobra.Command, args []string) error {
+	if err := openDatabase(args[0]); err != nil {
+		return err
+	}
 
 	return assemble.Assemble()
 }

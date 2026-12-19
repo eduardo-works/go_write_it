@@ -2,17 +2,15 @@ package preflight
 
 import (
 	"github.com/eduardo-works/go_writeit/pkg/git"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
 // CanInsertPart checks whether the project allows part insertion
 // and whether the Git working tree is clean.
 func CanInsertPart() bool {
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
-		terminal.Debug("%v", err)
-		terminal.Error("Could not locate project.")
 		return false
 	}
 

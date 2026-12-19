@@ -9,6 +9,7 @@ import (
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/sqldb"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
@@ -25,9 +26,8 @@ func Freeze() {
 
 // newSnapshot initializes a snapshot of the current project.
 func newSnapshot() (*Snapshot, error) {
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
-		terminal.Error("SNAPSHOT: Could not locate project.")
 		return nil, errs.ErrSnapshot
 	}
 

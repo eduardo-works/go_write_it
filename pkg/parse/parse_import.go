@@ -8,16 +8,13 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/files"
 	"github.com/eduardo-works/go_writeit/pkg/resolver"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
-	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
 // ManuscriptImport reconstructs an unregistered manuscript
 // from its file path, content and project context.
 func ManuscriptImport(path *string) (*ctypes.Manuscript, error) {
-	proj, err := sqldb.GetProject()
+	proj, err := resolver.Project()
 	if err != nil {
-		terminal.Error("Could not locate project.")
 		return nil, errs.ErrParse
 	}
 

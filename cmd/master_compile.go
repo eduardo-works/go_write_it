@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/eduardo-works/go_writeit/pkg/pandoc"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+
 	"github.com/spf13/cobra"
 )
 
@@ -19,7 +19,9 @@ func init() {
 
 // runMasterCompile compiles the master manuscript into an ODT document.
 func runMasterCompile(_ *cobra.Command, args []string) error {
-	sqldb.Connect(args[0])
+	if err := openDatabase(args[0]); err != nil {
+		return err
+	}
 
 	pdc, err := pandoc.New()
 	if err != nil {

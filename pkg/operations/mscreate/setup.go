@@ -3,19 +3,18 @@ package mscreate
 import (
 	"github.com/eduardo-works/go_writeit/pkg/ensure"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
 func setup(path, title *string) error {
 	if project == nil {
-		found, err := sqldb.GetProject()
+		found, err := resolver.Project()
 		if err != nil {
-			terminal.Error("Could not locate project.")
 			return errs.ErrOpMsCreateFailure
 		}
 
-		project = &found
+		project = found
 	}
 
 	if project.ProjectType.IsStandalone() {

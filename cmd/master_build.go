@@ -3,7 +3,7 @@ package main
 import (
 	"github.com/eduardo-works/go_writeit/pkg/assemble"
 	"github.com/eduardo-works/go_writeit/pkg/pandoc"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+
 	"github.com/spf13/cobra"
 )
 
@@ -20,7 +20,9 @@ func init() {
 
 // runMasterBuild assembles and compiles the master manuscript.
 func runMasterBuild(_ *cobra.Command, args []string) error {
-	sqldb.Connect(args[0])
+	if err := openDatabase(args[0]); err != nil {
+		return err
+	}
 
 	if err := assemble.Assemble(); err != nil {
 		return err

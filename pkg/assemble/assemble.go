@@ -6,24 +6,23 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
 	"github.com/eduardo-works/go_writeit/pkg/files/master"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
 // Assemble assembles the project and saves the master manuscript.
 func Assemble() error {
-	p, err := sqldb.GetProject()
-	if err != nil {
-		terminal.Error("Could not locate project.")
-		return errs.ErrOpPAssemble
-	}
-
-	asmb, err := assembleProject(p)
+	p, err := resolver.Project()
 	if err != nil {
 		return errs.ErrOpPAssemble
 	}
 
-	if err := master.WriteAssembled(p, *asmb); err != nil {
+	asmb, err := assembleProject(*p)
+	if err != nil {
+		return errs.ErrOpPAssemble
+	}
+
+	if err := master.WriteAssembled(*p, *asmb); err != nil {
 		return errs.ErrOpPAssemble
 	}
 

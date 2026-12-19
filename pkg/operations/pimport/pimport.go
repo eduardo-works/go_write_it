@@ -2,20 +2,18 @@ package pimport
 
 import (
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
-	"github.com/eduardo-works/go_writeit/pkg/sqldb"
+	"github.com/eduardo-works/go_writeit/pkg/resolver"
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
 // Process imports manuscripts from the project context folders.
 func Process() int {
-	p, err := sqldb.GetProject()
+	p, err := resolver.Project()
 	if err != nil {
-		terminal.Debug("%v", err)
-		terminal.Error("Failed to retrieve project.")
 		return 0
 	}
 
-	folders := fetchFolders(p)
+	folders := fetchFolders(*p)
 	if len(folders) == 0 {
 		return 0
 	}
