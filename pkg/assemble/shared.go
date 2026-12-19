@@ -31,6 +31,7 @@ func readManuscript(
 	asmb.CharsWithoutSpaces += countCharsWithoutSpaces(content)
 
 	content = adjustHeadersManuscript(p, content)
+	content = replaceAll(content)
 
 	asmb.Assembled += content + ctypes.ParagraphBreak
 
@@ -46,6 +47,7 @@ func readPart(asmb *ctypes.Assemble, context string, part int) error {
 	}
 
 	content = adjustHeadersPart(content)
+	content = replaceAll(content)
 
 	asmb.Assembled += content + ctypes.ParagraphBreak
 
