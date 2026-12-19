@@ -34,7 +34,7 @@ func handleInsert(opip ctypes.OpPartInsertParse) error {
 		return err
 	}
 
-	if err := handleSubsequentParts(p, oip); err != nil {
+	if err := handleSubsequentParts(*p, oip); err != nil {
 		return err
 	}
 

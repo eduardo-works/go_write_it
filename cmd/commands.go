@@ -22,9 +22,15 @@ var masterCmd = &cobra.Command{
 	Short: "Manage the master manuscript",
 }
 
+var imageCmd = &cobra.Command{
+	Use:   "image",
+	Short: "Manage images",
+}
+
 func init() {
 	writeItCmd.AddCommand(projectCmd)
 	writeItCmd.AddCommand(manuscriptCmd)
 	writeItCmd.AddCommand(partCmd)
 	writeItCmd.AddCommand(masterCmd)
+	writeItCmd.AddCommand(imageCmd)
 }

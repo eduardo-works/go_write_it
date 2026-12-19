@@ -61,7 +61,7 @@ func Process() int {
 	}
 
 	for _, oip := range oips {
-		if err := processOperation(project, oip); err != nil {
+		if err := processOperation(*project, oip); err != nil {
 			failures++
 		}
 	}

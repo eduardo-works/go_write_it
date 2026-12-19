@@ -27,7 +27,7 @@ func New() (*Pandoc, error) {
 
 	pdc := Pandoc{
 		Path:    path,
-		Project: p,
+		Project: *p,
 		Options: []string{
 			"markdown",
 			"-auto_identifiers",
