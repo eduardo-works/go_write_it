@@ -14,7 +14,7 @@ import (
 var conf = loadConfig()
 
 var writeItCmd = &cobra.Command{
-	Use:           "writeit",
+	Use:           "WritΞIt",
 	Short:         "A creative writing project manager",
 	SilenceErrors: true,
 	SilenceUsage:  true,

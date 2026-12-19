@@ -12,12 +12,6 @@ import (
 // CanInsertManuscript checks whether a context has no pending
 // insertion operation and the Git working tree is clean.
 func CanInsertManuscript(context string) bool {
-	p, err := sqldb.GetProject()
-	if err != nil {
-		terminal.Error("Failed to retrieve project.")
-		return false
-	}
-
 	items, err := sqldb.GetOpManuscriptInserts()
 	if err != nil && !errors.Is(err, errs.ErrNotApplicable) {
 		terminal.Debug("%v", err)

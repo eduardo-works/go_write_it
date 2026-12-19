@@ -5,8 +5,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/eduardo-works/go_writeit/pkg/ctypes"
 	"github.com/eduardo-works/go_writeit/pkg/errs"
@@ -22,21 +20,30 @@ const headerTemplate = `
 :::
 `
 
-// Write generates and saves the master manuscript file.
+// Write generates and saves the initial master manuscript file.
 func Write(p ctypes.Project) error {
-	content := ""
+	return writeMaster(p, ctypes.Assemble{})
+}
 
+// WriteAssembled generates and saves the master manuscript file
+// with the assembled content and its statistics.
+func WriteAssembled(p ctypes.Project, asmb ctypes.Assemble) error {
+	return writeMaster(p, asmb)
+}
+
+// writeMaster generates and saves the master manuscript file.
+func writeMaster(p ctypes.Project, asmb ctypes.Assemble) error {
 	replacer := strings.NewReplacer(
 		"%title%", p.Title,
-		"%author_info%", generateAuthorInfo(p, content),
+		"%author_info%", generateAuthorInfo(p, asmb),
 	)
 
 	header := replacer.Replace(headerTemplate)
 
 	master := strings.TrimSpace(header) + ctypes.ParagraphBreak
 
-	if content != "" {
-		master += strings.TrimSpace(content) + ctypes.ParagraphBreak
+	if asmb.Assembled != "" {
+		master += strings.TrimSpace(asmb.Assembled) + ctypes.ParagraphBreak
 	}
 
 	path := filepath.Join(string(p.RootFolder), "master.md")
@@ -50,7 +57,7 @@ func Write(p ctypes.Project) error {
 
 // generateAuthorInfo generates the Markdown author information block,
 // omitting empty optional fields and zero manuscript statistics.
-func generateAuthorInfo(p ctypes.Project, content string) string {
+func generateAuthorInfo(p ctypes.Project, asmb ctypes.Assemble) string {
 	info := map[layout.Key]string{
 		layout.LBLAuthor: p.Author,
 	}
@@ -67,16 +74,16 @@ func generateAuthorInfo(p ctypes.Project, content string) string {
 		info[layout.LBLDate] = p.UpdatedAt
 	}
 
-	if count := CountWords(content); count > 0 {
-		info[layout.LBLWords] = strconv.Itoa(count)
+	if asmb.Words > 0 {
+		info[layout.LBLWords] = formatNumber(asmb.Words)
 	}
 
-	if count := CountCharacters(content); count > 0 {
-		info[layout.LBLCharacters] = strconv.Itoa(count)
+	if asmb.CharsWithSpaces > 0 {
+		info[layout.LBLCharacters] = formatNumber(asmb.CharsWithSpaces)
 	}
 
-	if count := CountCharactersWithoutSpace(content); count > 0 {
-		info[layout.LBLCharactersWithoutSpace] = strconv.Itoa(count)
+	if asmb.CharsWithoutSpaces > 0 {
+		info[layout.LBLCharactersWithoutSpace] = formatNumber(asmb.CharsWithoutSpaces)
 	}
 
 	keys := []layout.Key{
@@ -108,25 +115,13 @@ func generateAuthorInfo(p ctypes.Project, content string) string {
 	return strings.Join(lines, ctypes.ParagraphBreak)
 }
 
-// countWords returns the number of whitespace-separated words.
-func CountWords(content string) int {
-	return len(strings.Fields(content))
-}
+// formatNumber formats an integer using spaces as thousands separators.
+func formatNumber(number int) string {
+	value := strconv.Itoa(number)
 
-// countCharacters returns the number of Unicode code points.
-func CountCharacters(content string) int {
-	return utf8.RuneCountInString(content)
-}
-
-// countCharactersWithoutSpace counts characters excluding whitespace.
-func CountCharactersWithoutSpace(content string) int {
-	count := 0
-
-	for _, char := range content {
-		if !unicode.IsSpace(char) {
-			count++
-		}
+	for i := len(value) - 3; i > 0; i -= 3 {
+		value = value[:i] + " " + value[i:]
 	}
 
-	return count
+	return value
 }

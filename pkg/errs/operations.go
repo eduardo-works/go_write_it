@@ -9,5 +9,6 @@ var (
 	ErrOpMsVersionFailure = errors.New("manuscript version failure")
 	ErrOpNotProcessed     = errors.New("not processed")
 	ErrOpPAInsertFailure  = errors.New("part insert failure")
+	ErrOpPAssemble        = errors.New("project assemble failure")
 	ErrOpPImportFailure   = errors.New("project import failure")
 )

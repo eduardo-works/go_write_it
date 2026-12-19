@@ -355,6 +355,40 @@ func GetManuscriptsByContext(context string) ([]ctypes.Manuscript, error) {
 	return manuscripts, nil
 }
 
+// GetLatestManuscriptsByContext returns the latest version
+// of each manuscript in the given context, ordered by index.
+func GetLatestManuscriptsByContext(context string) ([]ctypes.Manuscript, error) {
+	var manuscripts []ctypes.Manuscript
+
+	query := `
+		SELECT m.*
+		FROM manuscripts AS m
+		WHERE m.context = ?
+			AND m.version = (
+				SELECT MAX(v.version)
+				FROM manuscripts AS v
+				WHERE v.context = m.context
+					AND v.file_index = m.file_index
+			)
+		ORDER BY m.file_index ASC
+	`
+
+	if err := sqlx.Select(
+		ActiveConn(),
+		&manuscripts,
+		query,
+		context,
+	); err != nil {
+		return nil, err
+	}
+
+	if len(manuscripts) == 0 {
+		return nil, errs.ErrNotApplicable
+	}
+
+	return manuscripts, nil
+}
+
 // ContextHasManuscripts reports whether the given context
 // contains any registered manuscripts.
 func ContextHasManuscripts(context string) (bool, error) {

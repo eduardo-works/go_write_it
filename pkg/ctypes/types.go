@@ -107,3 +107,12 @@ type OpInsertPartRename struct {
 	Part         int          `db:"part"`
 	Index        int          `db:"file_index"`
 }
+
+// Assemble holds the assembled manuscript content and its statistics.
+type Assemble struct {
+	Chapters           int
+	Words              int
+	CharsWithSpaces    int
+	CharsWithoutSpaces int
+	Assembled          string
+}

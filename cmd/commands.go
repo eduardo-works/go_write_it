@@ -12,7 +12,19 @@ var manuscriptCmd = &cobra.Command{
 	Short: "Manage project manuscripts",
 }
 
+var partCmd = &cobra.Command{
+	Use:   "part",
+	Short: "Manage parts",
+}
+
+var masterCmd = &cobra.Command{
+	Use:   "master",
+	Short: "Manage the master manuscript",
+}
+
 func init() {
 	writeItCmd.AddCommand(projectCmd)
 	writeItCmd.AddCommand(manuscriptCmd)
+	writeItCmd.AddCommand(partCmd)
+	writeItCmd.AddCommand(masterCmd)
 }
