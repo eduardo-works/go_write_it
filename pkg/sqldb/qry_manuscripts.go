@@ -444,3 +444,37 @@ func DeleteManuscript(m ctypes.Manuscript) error {
 
 	return err
 }
+
+// UpdateManuscriptDates updates the creation and modification
+// dates of an existing manuscript.
+func UpdateManuscriptDates(m ctypes.Manuscript) error {
+	query := `
+		UPDATE manuscripts
+		SET
+			created_at = :created_at,
+			updated_at = :updated_at
+		WHERE id = :id
+	`
+
+	_, err := sqlx.NamedExec(
+		ActiveConn(),
+		query,
+		m,
+	)
+
+	return err
+}
+
+// UpdateProjectCreationDate updates the historical creation date
+// of the current project.
+func UpdateProjectCreationDate(date string) error {
+	query := `
+		UPDATE projects
+		SET created_at = ?
+		WHERE id = 1
+	`
+
+	_, err := ActiveConn().Exec(query, date)
+
+	return err
+}

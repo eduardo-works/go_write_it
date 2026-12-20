@@ -29,6 +29,5 @@ clean:
 	@reset
 	rm -rf $(BUILD_DIR)
 
-install:
-	@reset
-	go install ./cmd
+install: build
+	install -Dm755 $(BUILD_DIR)/$(APP) $(HOME)/.local/bin/$(APP)
