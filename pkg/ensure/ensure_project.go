@@ -76,6 +76,8 @@ func Project(value *ctypes.Project) error {
 // projectBase normalizes and validates the common project fields,
 // excluding the ID and root folder.
 func projectBase(value *ctypes.Project) error {
+	value.Title = NormalizeTitle(value.Title)
+
 	if err := NotEmpty(&value.Title); err != nil {
 		terminal.Warning("The project title cannot be empty.")
 		return err

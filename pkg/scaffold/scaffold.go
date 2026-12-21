@@ -11,6 +11,7 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/files/gitignore"
 	"github.com/eduardo-works/go_writeit/pkg/files/gitkeep"
 	"github.com/eduardo-works/go_writeit/pkg/files/master"
+	"github.com/eduardo-works/go_writeit/pkg/files/part"
 	projectfile "github.com/eduardo-works/go_writeit/pkg/files/project_file"
 	"github.com/eduardo-works/go_writeit/pkg/git"
 	"github.com/eduardo-works/go_writeit/pkg/layout"
@@ -85,14 +86,16 @@ func Scaffold(p *ctypes.Project) (err error) {
 	return nil
 }
 
-// AddPart creates the directory structure for the specified project part.
+// AddPart creates the directory and default Markdown file
+// for the specified project part.
 //
-// This function can also be used independently of the initial scaffolding
-// process to create additional part folders in an existing project.
+// This function can also be used independently of the initial
+// scaffolding process to add parts to an existing project.
 //
-// It does not update project metadata, the database or the number of parts.
+// It does not update project metadata, the database, or the
+// number of parts.
 // It returns ErrNotApplicable if the project is not parted.
-func AddPart(p *ctypes.Project, part int) error {
+func AddPart(p *ctypes.Project, pa int) error {
 	if !p.ProjectType.IsParted() {
 		return errs.ErrNotApplicable
 	}
@@ -101,7 +104,7 @@ func AddPart(p *ctypes.Project, part int) error {
 		return errs.ErrScaffold
 	}
 
-	folder, err := p.Context(part)
+	folder, err := p.Context(pa)
 	if err != nil {
 		return errs.ErrScaffold
 	}
@@ -110,7 +113,11 @@ func AddPart(p *ctypes.Project, part int) error {
 		return errs.ErrScaffold
 	}
 
-	gitkeep.Write(folder)
+	prt := part.NewDefault(string(p.RootFolder), pa)
+
+	if err := part.Write(prt); err != nil {
+		return errs.ErrScaffold
+	}
 
 	return nil
 }

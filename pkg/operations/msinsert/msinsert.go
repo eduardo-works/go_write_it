@@ -29,6 +29,7 @@ func Add(path, title string) error {
 		terminal.Warning("Title cannot be empty.")
 		return errs.ErrOpMsInsertFailure
 	}
+	title = ensure.NormalizeTitle(title)
 
 	pMscp := mscp.PrepareToOpInsert(title)
 

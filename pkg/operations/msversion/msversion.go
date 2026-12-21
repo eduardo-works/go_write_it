@@ -39,7 +39,7 @@ func Add(path, title string) error {
 
 	title = strings.TrimSpace(title)
 	if title != "" {
-		newVersion.Title = title
+		newVersion.Title = ensure.NormalizeTitle(title)
 	}
 
 	if err := resolver.ResolveManuscriptPaths(&newVersion); err != nil {

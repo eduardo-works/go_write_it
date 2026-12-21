@@ -40,27 +40,30 @@ var theEnd = replacement{
 
 var partName = replacement{
 	Identifier: "%%%PartName",
-	Style:      "PART_NAME",
+	Style:      "WT_PART_NAME",
 	IsBlock:    true,
 }
 
 var partEpigraph = replacement{
 	Identifier: "%%%PartEpigraph",
-	Style:      "PART_EPIGRAPH",
+	Style:      "WT_PART_EPIGRAPH",
 	IsBlock:    true,
 }
 
 var partEpigraphAuthor = replacement{
 	Identifier: "%%%PartEpigraphAuthor",
-	Style:      "PART_EPIGRAPH_AUTHOR",
+	Style:      "WT_PART_EPIGRAPH_AUTHOR",
 	IsBlock:    true,
 }
 
-// replaceAll applies all supported manuscript replacements.
+// replaceAll applies all supported Markdown replacements.
 func replaceAll(content string) string {
 	content = replace(content, poem)
 	content = replace(content, poemEven)
 	content = replace(content, theEnd)
+	content = replace(content, partName)
+	content = replace(content, partEpigraph)
+	content = replace(content, partEpigraphAuthor)
 
 	return replace(content, divider)
 }

@@ -22,6 +22,22 @@ const (
 	TagName           = `PART_NAME`
 )
 
+// NewDefault returns a part initialized with its default
+// path, title, and sample literary metadata.
+func NewDefault(rootFolder string, part int) ctypes.Part {
+	return ctypes.Part{
+		Folder: filepath.Join(
+			rootFolder,
+			layout.Get(layout.FLDParted, part),
+		),
+		Part:           part,
+		Title:          generateTitle(part),
+		Name:           "Jane Eyre",
+		Epigraph:       "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+		EpigraphAuthor: "Charlotte Brontë",
+	}
+}
+
 // Read retrieves and parses an existing part file.
 func Read(folder string) (ctypes.Part, error) {
 	part, err := resolver.ParsePart(folder)

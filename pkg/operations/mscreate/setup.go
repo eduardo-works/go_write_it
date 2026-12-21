@@ -31,6 +31,8 @@ func setup(path, title *string) error {
 		return errs.ErrOpMsCreateFailure
 	}
 
+	project.Title = ensure.NormalizeTitle(*title)
+
 	isChild, err := project.RootFolder.IsChild(*path)
 	if err != nil {
 		return errs.ErrOpMsCreateFailure
