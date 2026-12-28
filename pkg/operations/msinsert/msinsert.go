@@ -15,7 +15,10 @@ import (
 )
 
 // Add registers a pending manuscript insertion operation.
-func Add(path, title string) error {
+//
+// If first is true, the manuscript is inserted at the beginning
+// of the context, regardless of the reference manuscript index.
+func Add(path, title string, first bool) error {
 	mscp, err := parse.Manuscript(path)
 	if err != nil {
 		return errs.ErrOpMsInsertFailure
@@ -29,9 +32,16 @@ func Add(path, title string) error {
 		terminal.Warning("Title cannot be empty.")
 		return errs.ErrOpMsInsertFailure
 	}
+
 	title = ensure.NormalizeTitle(title)
 
-	pMscp := mscp.PrepareToOpInsert(title)
+	reference := *mscp
+
+	if first {
+		reference.Index = 0
+	}
+
+	pMscp := reference.PrepareToOpInsert(title)
 
 	if err := resolver.ResolveManuscriptPaths(&pMscp); err != nil {
 		terminal.Debug("%v", err)
@@ -42,7 +52,11 @@ func Add(path, title string) error {
 	iMscp := pMscp.ToOpInsert()
 	iMscp.Reference = *mscp
 
-	items, err := sqldb.GetManuscriptsAfterIndex(mscp.Context, mscp.Index)
+	items, err := sqldb.GetManuscriptsAfterIndex(
+		mscp.Context,
+		reference.Index,
+	)
+
 	if err != nil && !errors.Is(err, errs.ErrNotApplicable) {
 		terminal.Debug("%v", err)
 		terminal.Error("Failed to get manuscripts to rename.")

@@ -7,14 +7,23 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var manuscriptInsertFirst bool
+
 var manuscriptInsertCmd = &cobra.Command{
 	Use:   "insert <path> <title>",
-	Short: "Insert a new manuscript after an existing manuscript",
+	Short: "Insert a new manuscript after an existing manuscript or at the beginning of its context",
 	Args:  cobra.ExactArgs(2),
 	RunE:  runManuscriptInsert,
 }
 
 func init() {
+	manuscriptInsertCmd.Flags().BoolVar(
+		&manuscriptInsertFirst,
+		"first",
+		false,
+		"Insert the manuscript at the beginning of the context",
+	)
+
 	manuscriptCmd.AddCommand(manuscriptInsertCmd)
 }
 
@@ -27,7 +36,11 @@ func runManuscriptInsert(_ *cobra.Command, args []string) error {
 		return err
 	}
 
-	if err := msinsert.Add(path, title); err != nil {
+	if err := msinsert.Add(
+		path,
+		title,
+		manuscriptInsertFirst,
+	); err != nil {
 		return err
 	}
 

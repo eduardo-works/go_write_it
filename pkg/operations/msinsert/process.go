@@ -11,6 +11,8 @@ import (
 	"github.com/eduardo-works/go_writeit/pkg/terminal"
 )
 
+// processItemToInsert creates and registers a new manuscript
+// and removes its pending insertion operation.
 func processItemToInsert(oim ctypes.OpInsertManuscript) error {
 	m := oim.ToManuscript()
 
@@ -35,6 +37,8 @@ func processItemToInsert(oim ctypes.OpInsertManuscript) error {
 	return nil
 }
 
+// processItemToRename renumbers an existing manuscript,
+// updates its database record, and removes its pending rename operation.
 func processItemToRename(oimr ctypes.OpInsertManuscriptRename) error {
 	original := oimr.Manuscript
 
